@@ -13,7 +13,7 @@ class WorkspaceController extends Controller
         $workspaces = Workspace::where('is_personal', false)   // chỉ lấy nhóm
             ->with('owner')                                    // kèm trưởng nhóm
             ->withCount(['members', 'tasks'])                  // đếm sẵn
-            ->get();
+            ->orderBy('id')->paginate(10);
 
         return view('admin.workspaces', ['workspaces' => $workspaces]);
     }

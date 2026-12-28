@@ -6,7 +6,7 @@ use Illuminate\Database\Eloquent\Model;
 
 class Task extends Model
 {
-    protected $fillable = ['workspace_id', 'created_by', 'assignee_id', 'title', 'description', 'status', 'priority', 'due_at'];
+    protected $fillable = ['workspace_id', 'created_by', 'title', 'description', 'status', 'priority', 'due_at'];
     protected $casts = ['due_at' => 'datetime'];
 
     public function workspace()
@@ -17,9 +17,9 @@ class Task extends Model
     {
         return $this->belongsTo(User::class, 'created_by');
     }
-    public function assignee()
+    public function assignment()
     {
-        return $this->belongsTo(User::class, 'assignee_id');
+        return $this->hasOne(TaskAssignment::class);
     }
     public function comments()
     {

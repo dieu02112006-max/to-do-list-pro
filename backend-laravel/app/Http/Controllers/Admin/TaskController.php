@@ -10,7 +10,7 @@ class TaskController extends Controller
 {
     public function index()
     {
-        $tasks = Task::with(['workspace', 'assignee'])->orderBy('id')->get();
+        $tasks = Task::with(['workspace', 'assignment.user'])->orderBy('id')->paginate(10);
 
         return view('admin.tasks', ['tasks' => $tasks]);
     }
