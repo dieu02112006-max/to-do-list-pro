@@ -9,24 +9,23 @@ export function AccountForm({ mode }: { mode: 'login' | 'register' }) {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [error, setError] = useState('');
-  const { signIn } = useWorkspace();
+  const { signIn, loading } = useWorkspace();
   const router = useRouter();
-  const submit = () => {
-    if (!email.includes('@') || password.length < 8 || (mode === 'register' && !name.trim())) {
-      setError('Nhập email hợp lệ, mật khẩu từ 8 ký tự và họ tên khi đăng ký.');
+  const submit = async () => {
+    if (!email.includes('@') || !password || (mode === 'register' && (password.length < 8 || !name.trim()))) {
+      setError('Nhập email, mật khẩu và họ tên. Mật khẩu đăng ký cần từ 8 ký tự.');
       return;
     }
-    signIn(mode === 'register' ? name.trim() : email.split('@')[0]);
-    router.replace('/');
+    if (await signIn(email.trim(), password, mode === 'register' ? name.trim() : undefined)) router.replace('/');
   };
   return <Screen><View style={s.card}>
     <Heading title={mode === 'login' ? 'Đăng nhập' : 'Đăng ký'}
-      subtitle="Truy cập không gian làm việc mẫu." />
+      subtitle="Truy cập không gian làm việc của bạn." />
     {mode === 'register' && <Field label="Họ tên" value={name} onChangeText={setName} placeholder="Tên của bạn" />}
     <Field label="Email" value={email} onChangeText={setEmail} placeholder="ban@example.com" keyboardType="email-address" autoCapitalize="none" />
     <Field label="Mật khẩu" value={password} onChangeText={setPassword} placeholder="Nhập mật khẩu" secureTextEntry />
     {!!error && <Text style={{ color: '#9c3026', marginBottom: 12 }}>{error}</Text>}
-    <Button label={mode === 'login' ? 'Đăng nhập' : 'Tạo tài khoản'} onPress={submit} />
+    <Button label={loading ? 'Đang xử lý…' : mode === 'login' ? 'Đăng nhập' : 'Tạo tài khoản'} onPress={() => { if (!loading) void submit(); }} />
     <Text style={s.link} onPress={() => router.replace(mode === 'login' ? '/register' : '/login')}>
       {mode === 'login' ? 'Tạo tài khoản' : 'Đã có tài khoản'}
     </Text>

@@ -4,6 +4,7 @@ import { C } from './atlas-ui';
 import { type Status, type Task, statusLabels, useWorkspace } from '@/lib/workspace-store';
 import { useTaskModal } from './task-modal';
 import { useLocalToday, useResponsiveWidth } from '@/hooks/use-hydration';
+import { useTaskDetail } from '@/hooks/use-task-detail';
 
 const colors = { todo: '#e0e3d3', doing: '#e9d9c9', done: '#d8e2dc' };
 export function TaskBoard({ tasks }: { tasks: Task[] }) {
@@ -22,27 +23,36 @@ export function TaskBoard({ tasks }: { tasks: Task[] }) {
 }
 function TaskCard({ task }: { task: Task }) {
   const openTask = useTaskModal();
-  const { setStatus } = useWorkspace();
+  const openDetail = useTaskDetail();
+  const { setStatus, userId, groups } = useWorkspace();
+  const canChange = task.kind === 'personal' || task.creatorId === userId || task.assigneeId === userId ||
+    groups.find(g => g.id === task.groupId)?.ownerId === userId;
   const today = useLocalToday();
   const next: Record<Status, Status> = { todo: 'doing', doing: 'done', done: 'todo' };
   return <View style={s.card}>
+    <Pressable onPress={() => openDetail(task)} accessibilityRole="button" accessibilityLabel={'Xem chi tiết ' + task.title} style={{ gap: 12 }}>
     <View style={s.row}>
       <Text style={[s.badge, { backgroundColor: task.kind === 'personal' ? C.green : C.blue }]}>
         {task.kind === 'personal' ? 'CÁ NHÂN' : 'NHÓM'}
-      </Text><Text style={s.id}>#{String(task.id).padStart(3, '0')}</Text>
+      </Text><Text style={s.id}>#{String(Math.abs(task.id)).padStart(3, '0')}</Text>
     </View>
-    <Pressable onPress={() => openTask({ id: task.id })}>
+    <View>
       <Text style={[s.taskTitle, task.status === 'done' && { textDecorationLine: 'line-through', color: C.muted }]}>{task.title}</Text>
+    </View>
     </Pressable>
     <View style={[s.row, s.footer]}>
-      <Text style={s.date}>◷  {task.date || today || 'Chưa đặt ngày'}</Text>
+      <Text style={s.date}>◷  {task.date || (task.kind === 'personal' ? today : '') || 'Chưa đặt hạn'}</Text>
       <View style={{ flexDirection: 'row', gap: 6 }}>
         <Pressable style={s.action} onPress={() => openTask({ id: task.id })}>
           <Text style={s.actionText}>Sửa</Text>
         </Pressable>
-        <Pressable style={s.action} onPress={() => setStatus(task.id, next[task.status])}>
-          <Text style={s.actionText}>{task.status === 'done' ? 'Mở lại' : 'Tiếp →'}</Text>
-        </Pressable>
+        {canChange && <Pressable style={s.action} onPress={() => {
+          if (task.kind === 'personal' && task.repeat && task.repeat !== 'Không lặp') { openTask({ id: task.id }); return; }
+          void setStatus(task.id, task.kind === 'personal' && task.status !== 'done' ? 'done' : next[task.status]);
+        }}>
+          <Text style={s.actionText}>{task.kind === 'personal' && task.repeat && task.repeat !== 'Không lặp'
+            ? 'Lần lặp' : task.status === 'done' ? 'Mở lại' : task.kind === 'personal' ? 'Hoàn thành' : 'Tiếp →'}</Text>
+        </Pressable>}
       </View>
     </View>
   </View>;

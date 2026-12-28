@@ -16,7 +16,7 @@ export default function Groups() {
     <Button label="+ Tạo nhóm" onPress={() => setAdding(!adding)} />
     {adding && <View style={s.card}>
       <Field label="Tên nhóm" value={name} onChangeText={setName} placeholder="Nhập tên nhóm" />
-      <Button label="Tạo nhóm" onPress={() => { if (name.trim()) { addGroup(name.trim()); setName(''); setAdding(false); } }} />
+      <Button label="Tạo nhóm" onPress={() => { if (name.trim()) void addGroup(name.trim()).then(ok => { if (ok) { setName(''); setAdding(false); } }); }} />
     </View>}
     {groups.map(g => <Pressable key={g.id} style={s.card}
       onPress={() => router.push({ pathname: '/group/[id]', params: { id: String(g.id) } })}>

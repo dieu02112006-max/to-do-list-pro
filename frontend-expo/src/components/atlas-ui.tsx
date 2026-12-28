@@ -31,7 +31,7 @@ export function AppHeader() {
         <Text style={[s.navText, pathname === link.href && { color: C.lime }]}>{link.title}</Text>
       </Pressable>)}</View>}
     <View style={{ flex: 1 }} />
-    {signedIn ? <Button label="Đăng xuất" secondary onPress={() => { signOut(); router.replace('/'); }} /> :
+    {signedIn ? <Button label="Đăng xuất" secondary onPress={() => { void signOut(); }} /> :
       pathname !== '/login' && pathname !== '/register' && <>
       <Button label="Đăng nhập" secondary onPress={() => router.push('/login')} compact={!wide} />
       {wide && <Button label="Đăng ký" onPress={() => router.push('/register')} />}
