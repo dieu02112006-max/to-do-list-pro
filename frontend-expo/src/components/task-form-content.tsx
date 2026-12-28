@@ -1,15 +1,12 @@
 import { useState } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
-import { useLocalSearchParams, useRouter } from 'expo-router';
 import { Button, C, Field, Heading, Screen, ui } from '@/components/atlas-ui';
-import { statusLabels } from '@/components/task-board';
-import { type Status, useWorkspace } from '@/lib/workspace-store';
+import { type Status, statusLabels, useWorkspace } from '@/lib/workspace-store';
 import { useLocalToday } from '@/hooks/use-hydration';
 
-export default function TaskForm() {
-  const params = useLocalSearchParams<{ id?: string; kind?: string; groupId?: string }>();
+export type TaskFormParams = { id?: number; kind?: 'personal' | 'group'; groupId?: number };
+export function TaskFormContent({ params, onClose }: { params: TaskFormParams; onClose: () => void }) {
   const store = useWorkspace();
-  const router = useRouter();
   const existing = store.tasks.find(t => t.id === Number(params.id));
   const [title, setTitle] = useState(existing?.title ?? '');
   const [description, setDescription] = useState(existing?.description ?? '');
@@ -41,10 +38,10 @@ export default function TaskForm() {
       reminder: kind === 'personal' ? reminder : undefined,
       steps: kind === 'personal' ? steps.split('\n').map(x => x.trim()).filter(Boolean) : undefined,
     });
-    router.back();
+    onClose();
   };
   return <Screen>
-    <Heading eyebrow="Mạch / Công việc" title={existing ? 'Sửa công việc' : 'Thêm công việc'} />
+    <Heading title={existing ? 'Sửa công việc' : 'Thêm công việc'} />
     <View style={s.card}>
       <Text style={ui.label}>Loại công việc</Text>
       <View style={s.row}>{(['personal', 'group'] as const).map(k =>
@@ -71,9 +68,9 @@ export default function TaskForm() {
           <Button key={m} label={m || 'Chưa giao'} secondary={assignee !== m} onPress={() => setAssignee(m)} />)}</View>
       </>}
       {!!error && <Text style={{ color: '#9c3026' }}>{error}</Text>}
-      <View style={s.row}><Button label="Lưu công việc" onPress={save} /><Button label="Hủy" secondary onPress={() => router.back()} /></View>
+      <View style={s.row}><Button label="Lưu công việc" onPress={save} /><Button label="Hủy" secondary onPress={onClose} /></View>
       {existing && <Button label={confirmDelete ? 'Xác nhận xóa' : 'Xóa công việc'} secondary onPress={() => {
-        if (confirmDelete) { store.removeTask(existing.id); router.back(); } else setConfirmDelete(true);
+        if (confirmDelete) { store.removeTask(existing.id); onClose(); } else setConfirmDelete(true);
       }} />}
     </View>
     {existing?.kind === 'group' && <View style={s.card}>

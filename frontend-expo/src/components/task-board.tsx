@@ -1,11 +1,10 @@
 import React from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
-import { useRouter } from 'expo-router';
 import { C } from './atlas-ui';
-import { type Status, type Task, useWorkspace } from '@/lib/workspace-store';
+import { type Status, type Task, statusLabels, useWorkspace } from '@/lib/workspace-store';
+import { useTaskModal } from './task-modal';
 import { useLocalToday, useResponsiveWidth } from '@/hooks/use-hydration';
 
-export const statusLabels: Record<Status, string> = { todo: 'Chờ xử lý', doing: 'Đang thực hiện', done: 'Hoàn thành' };
 const colors = { todo: '#e0e3d3', doing: '#e9d9c9', done: '#d8e2dc' };
 export function TaskBoard({ tasks }: { tasks: Task[] }) {
   const width = useResponsiveWidth();
@@ -22,7 +21,7 @@ export function TaskBoard({ tasks }: { tasks: Task[] }) {
   </View>;
 }
 function TaskCard({ task }: { task: Task }) {
-  const router = useRouter();
+  const openTask = useTaskModal();
   const { setStatus } = useWorkspace();
   const today = useLocalToday();
   const next: Record<Status, Status> = { todo: 'doing', doing: 'done', done: 'todo' };
@@ -32,13 +31,13 @@ function TaskCard({ task }: { task: Task }) {
         {task.kind === 'personal' ? 'CÁ NHÂN' : 'NHÓM'}
       </Text><Text style={s.id}>#{String(task.id).padStart(3, '0')}</Text>
     </View>
-    <Pressable onPress={() => router.push({ pathname: '/task-form', params: { id: String(task.id) } })}>
+    <Pressable onPress={() => openTask({ id: task.id })}>
       <Text style={[s.taskTitle, task.status === 'done' && { textDecorationLine: 'line-through', color: C.muted }]}>{task.title}</Text>
     </Pressable>
     <View style={[s.row, s.footer]}>
       <Text style={s.date}>◷  {task.date || today || 'Chưa đặt ngày'}</Text>
       <View style={{ flexDirection: 'row', gap: 6 }}>
-        <Pressable style={s.action} onPress={() => router.push({ pathname: '/task-form', params: { id: String(task.id) } })}>
+        <Pressable style={s.action} onPress={() => openTask({ id: task.id })}>
           <Text style={s.actionText}>Sửa</Text>
         </Pressable>
         <Pressable style={s.action} onPress={() => setStatus(task.id, next[task.status])}>

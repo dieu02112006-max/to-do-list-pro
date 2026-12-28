@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 import { useRouter } from 'expo-router';
-import { Button, C, Field, Heading, Screen, ui } from './atlas-ui';
+import { Button, C, Field, Heading, Screen } from './atlas-ui';
 import { useWorkspace } from '@/lib/workspace-store';
 
 export function AccountForm({ mode }: { mode: 'login' | 'register' }) {
@@ -20,7 +20,7 @@ export function AccountForm({ mode }: { mode: 'login' | 'register' }) {
     router.replace('/');
   };
   return <Screen><View style={s.card}>
-    <Heading eyebrow="Mạch / Tài khoản" title={mode === 'login' ? 'Đăng nhập' : 'Đăng ký'}
+    <Heading title={mode === 'login' ? 'Đăng nhập' : 'Đăng ký'}
       subtitle="Truy cập không gian làm việc mẫu." />
     {mode === 'register' && <Field label="Họ tên" value={name} onChangeText={setName} placeholder="Tên của bạn" />}
     <Field label="Email" value={email} onChangeText={setEmail} placeholder="ban@example.com" keyboardType="email-address" autoCapitalize="none" />
@@ -30,7 +30,6 @@ export function AccountForm({ mode }: { mode: 'login' | 'register' }) {
     <Text style={s.link} onPress={() => router.replace(mode === 'login' ? '/register' : '/login')}>
       {mode === 'login' ? 'Tạo tài khoản' : 'Đã có tài khoản'}
     </Text>
-    <Text style={ui.eyebrow}>Bản giao diện mẫu</Text>
   </View></Screen>;
 }
 const s = StyleSheet.create({

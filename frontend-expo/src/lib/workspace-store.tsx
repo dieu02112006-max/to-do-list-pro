@@ -1,6 +1,7 @@
 import React, { createContext, useContext, useState, type ReactNode } from 'react';
 
 export type Status = 'todo' | 'doing' | 'done';
+export const statusLabels: Record<Status, string> = { todo: 'Chờ xử lý', doing: 'Đang thực hiện', done: 'Hoàn thành' };
 export type Task = {
   id: number; title: string; kind: 'personal' | 'group'; status: Status;
   date: string; end: string; description: string; groupId?: number;

@@ -1,8 +1,9 @@
 import React, { type ReactNode } from 'react';
-import { ImageBackground, Pressable, ScrollView, StyleSheet, Text, TextInput, View, type TextInputProps } from 'react-native';
+import { Pressable, ScrollView, StyleSheet, Text, TextInput, View, type TextInputProps } from 'react-native';
 import { usePathname, useRouter, type Href } from 'expo-router';
 import { useWorkspace } from '@/lib/workspace-store';
 import { useResponsiveWidth } from '@/hooks/use-hydration';
+import { AtlasBackground } from './atlas-background';
 
 export const C = {
   bg: '#efede4', paper: '#f8f6ee', ink: '#1c2b22', muted: '#59685b',
@@ -49,10 +50,10 @@ export function MobileNav() {
     </Pressable>)}</View>;
 }
 export function Screen({ children }: { children: ReactNode }) {
-  return <ImageBackground source={require('@/assets/images/atlas-dots.png')} resizeMode="repeat" style={{ flex: 1, backgroundColor: C.bg }}>
+  return <AtlasBackground>
     <ScrollView style={{ flex: 1 }} keyboardShouldPersistTaps="handled"
       contentContainerStyle={s.screen}>{children}</ScrollView>
-  </ImageBackground>;
+  </AtlasBackground>;
 }
 export function Button({ label, onPress, secondary = false, compact = false }: {
   label: string; onPress: () => void; secondary?: boolean; compact?: boolean;
@@ -68,9 +69,9 @@ export function Field(props: TextInputProps & { label: string }) {
     <TextInput placeholderTextColor={C.muted} style={[s.input, input.multiline && { minHeight: 90, textAlignVertical: 'top' }]} {...input} />
   </View>;
 }
-export function Heading({ eyebrow, title, subtitle }: { eyebrow: string; title: string; subtitle?: string }) {
+export function Heading({ title, subtitle }: { title: string; subtitle?: string }) {
   return <View style={{ gap: 5, marginBottom: 18 }}>
-    <Text style={s.eyebrow}>{eyebrow}</Text><Text style={s.heading}>{title}</Text>
+    <Text style={s.heading}>{title}</Text>
     {subtitle && <Text style={s.subtitle}>{subtitle}</Text>}
   </View>;
 }

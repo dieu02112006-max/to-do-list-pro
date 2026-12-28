@@ -1,9 +1,10 @@
 import { useState } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
-import { useLocalSearchParams, useRouter } from 'expo-router';
+import { useLocalSearchParams } from 'expo-router';
 import { Button, C, Field, Heading, Screen, ui } from '@/components/atlas-ui';
 import { TaskBoard } from '@/components/task-board';
 import { useWorkspace } from '@/lib/workspace-store';
+import { useTaskModal } from '@/components/task-modal';
 
 export default function GroupDetail() {
   const { id } = useLocalSearchParams<{ id: string }>();
@@ -11,14 +12,14 @@ export default function GroupDetail() {
   const group = groups.find(g => g.id === Number(id));
   const [tab, setTab] = useState<'tasks' | 'members' | 'documents'>('tasks');
   const [value, setValue] = useState('');
-  const router = useRouter();
+  const openTask = useTaskModal();
   if (!group) return <Screen><Text>Không tìm thấy nhóm.</Text></Screen>;
   return <Screen>
-    <Heading eyebrow="Không gian nhóm" title={group.name} subtitle={group.members.join(' · ')} />
+    <Heading title={group.name} subtitle={group.members.join(' · ')} />
     <View style={s.tabs}>{([['tasks', 'Công việc'], ['members', 'Thành viên'], ['documents', 'Tài liệu']] as const).map(([key, label]) =>
       <Button key={key} label={label} secondary={tab !== key} onPress={() => { setTab(key); setValue(''); }} />)}</View>
     {tab === 'tasks' && <>
-      <Button label="+ Thêm việc nhóm" onPress={() => router.push({ pathname: '/task-form', params: { kind: 'group', groupId: id } })} />
+      <Button label="+ Thêm việc nhóm" onPress={() => openTask({ kind: 'group', groupId: Number(id) })} />
       <TaskBoard tasks={tasks.filter(t => t.groupId === group.id)} />
     </>}
     {tab === 'members' && <View style={s.card}>
