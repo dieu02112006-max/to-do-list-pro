@@ -1,32 +1,34 @@
 @extends('admin.layout')
 
+@section('title', 'Thống kê')
 @section('content')
-<h1 class="display-5">Trạm điều hành.</h1>
-<p class="text-muted">Tổng quan hoạt động của các nhóm.</p>
+<nav class="tab-thong-ke" aria-label="Các tab thống kê">
+    @foreach ($tabs as $key => $label)
+        <a href="{{ url('/admin').'?tab='.$key }}"
+           class="{{ $tab === $key ? 'active' : '' }}"
+           @if ($tab === $key) aria-current="page" @endif>{{ $label }}</a>
+    @endforeach
+</nav>
+
+<p class="text-muted">
+    @if ($tab === 'overview')
+        Tổng hợp tài khoản, nhóm và công việc nhóm trong hệ thống.
+    @elseif ($tab === 'group')
+        Tiến độ công việc của các nhóm. Việc quá hạn là việc đã qua hạn và chưa hoàn thành.
+    @else
+        Số lượng lịch và việc cá nhân do tất cả người dùng tạo.
+    @endif
+</p>
 
 <div class="row g-3">
-    @foreach ([
-    ['Thành viên', $users, 'xanh-la'],
-    ['Nhóm', $groups, 'cam'],
-    ['Công việc', $tasks, 'xanh-bien'],
-    ['Tỷ lệ hoàn thành', ($tasks ? round($done * 100 / $tasks) : 0).'%', 'toi'],
-    ] as [$ten, $giaTri, $mau])
-    <div class="col-6 col-xl-3">
-        <div class="the {{ $mau }}">
-            <small>{{ $ten }}</small>
-            <div class="so">{{ $giaTri }}</div>
+    @foreach ($stats as [$label, $count, $description])
+        <div class="col-12 col-md-6 col-xl-4">
+            <div class="the xanh-la the-thong-ke">
+                <h2 class="h5">{{ $label }}</h2>
+                <div class="so">{{ number_format($count) }}</div>
+                <p>{{ $description }}</p>
+            </div>
         </div>
-    </div>
     @endforeach
-</div>
-
-<div class="khung mt-3">
-    <h2 class="h4">Tiến độ công việc</h2>
-    <div class="d-flex gap-1 my-3" style="height: 20px">
-        <div style="--todo: {{ $todo }}; flex: var(--todo); background: #7a944c"></div>
-        <div style="--doing: {{ $doing }}; flex: var(--doing); background: #d47b45"></div>
-        <div style="--done: {{ $done }}; flex: var(--done); background: #527a6c"></div>
-    </div>
-    <div>Chờ xử lý: {{ $todo }} · Đang thực hiện: {{ $doing }} · Hoàn thành: {{ $done }}</div>
 </div>
 @endsection

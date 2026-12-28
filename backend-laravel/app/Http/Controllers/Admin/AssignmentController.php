@@ -12,7 +12,7 @@ class AssignmentController extends Controller
     public function index()
     {
         $tasks = Task::with(['workspace.members', 'assignment.user'])
-            ->orderBy('id')->paginate(20);
+            ->orderBy('id')->paginate(10);
 
         return view('admin.assignments', compact('tasks'));
     }

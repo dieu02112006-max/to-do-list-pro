@@ -1,8 +1,7 @@
 @extends('admin.layout')
+@section('title', 'Người dùng')
 @section('content')
 
-<h1>Người dùng</h1>
-<a href="/admin">Về trang thống kê</a>
 
 <table class="table">
     <tr>
@@ -25,4 +24,5 @@
     </tr>
     @endforeach
 </table>
+{{ $users->links() }}
 @endsection

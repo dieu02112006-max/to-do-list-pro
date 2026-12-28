@@ -1,6 +1,6 @@
 @extends('admin.layout')
+@section('title', 'Thành viên nhóm')
 @section('content')
-<h1>Thành viên nhóm</h1>
 <form method="post" action="/admin/members" class="khung mb-3">
     @csrf
     <h2 class="h4">Thêm thành viên</h2>

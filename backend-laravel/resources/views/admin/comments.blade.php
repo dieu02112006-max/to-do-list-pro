@@ -1,7 +1,7 @@
 @extends('admin.layout')
+@section('title', 'Bình luận')
 @section('content')
 
-<h1>Bình luận</h1>
 <table class="table">
     <tr>
         <th>Người viết</th>
@@ -25,4 +25,5 @@
     </tr>
     @endforeach
 </table>
+{{ $comments->links() }}
 @endsection

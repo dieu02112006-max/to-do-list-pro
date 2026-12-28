@@ -11,7 +11,7 @@ class DocumentController extends Controller
 {
     public function index()
     {
-        $documents = Document::with(['workspace', 'uploader'])->orderBy('id')->get();
+        $documents = Document::with(['workspace', 'uploader'])->orderBy('id')->paginate(10);
 
         return view('admin.documents', ['documents' => $documents]);
     }

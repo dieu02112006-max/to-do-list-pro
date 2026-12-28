@@ -1,6 +1,6 @@
 @extends('admin.layout')
+@section('title', 'Phân công công việc')
 @section('content')
-<h1>Phân công công việc</h1>
 <div class="table-responsive">
 <table class="table">
     <tr><th>Công việc</th><th>Nhóm</th><th>Người làm</th></tr>

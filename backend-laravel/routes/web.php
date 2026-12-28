@@ -11,6 +11,7 @@ use App\Http\Controllers\Admin\DocumentController;
 use App\Http\Controllers\Admin\MemberController;
 use App\Http\Controllers\Admin\AssignmentController;
 use App\Http\Controllers\Admin\CalendarReportController;
+use App\Http\Controllers\Admin\PersonalTaskController;
 
 Route::get('/', function () {
     return view('welcome');
@@ -34,6 +35,11 @@ Route::middleware(['auth', 'admin'])->group(function () {
     Route::get('/admin/tasks', [TaskController::class, 'index']);
     Route::put('/admin/tasks/{task}', [TaskController::class, 'update']);
     Route::delete('/admin/tasks/{task}', [TaskController::class, 'destroy']);
+
+    Route::get('/admin/personal-tasks', [PersonalTaskController::class, 'index']);
+    Route::put('/admin/personal-tasks/{event}', [PersonalTaskController::class, 'update']);
+    Route::post('/admin/personal-tasks/{event}/status', [PersonalTaskController::class, 'updateStatus']);
+    Route::delete('/admin/personal-tasks/{event}', [PersonalTaskController::class, 'destroy']);
 
     //-------comment
     Route::get('/admin/comments', [CommentController::class, 'index']);

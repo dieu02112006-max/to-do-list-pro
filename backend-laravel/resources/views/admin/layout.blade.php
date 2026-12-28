@@ -19,27 +19,28 @@
             'admin/users' => 'Người dùng',
             'admin/workspaces' => 'Nhóm',
             'admin/members' => 'Thành viên nhóm',
-            'admin/tasks' => 'Công việc',
+            'admin/tasks' => 'Công việc nhóm',
+            'admin/personal-tasks' => 'Công việc cá nhân',
             'admin/assignments' => 'Phân công',
             'admin/comments' => 'Bình luận',
             'admin/documents' => 'Tài liệu',
-            'admin/calendar-reports/calendars' => 'Thống kê lịch',
-            'admin/calendar-reports/events' => 'Thống kê mục lịch',
-            'admin/calendar-reports/event-steps' => 'Thống kê bước nhỏ',
-            'admin/calendar-reports/event-reminders' => 'Thống kê nhắc lịch',
-            'admin/calendar-reports/event-exceptions' => 'Thống kê ngoại lệ',
         ] as $duongDan => $ten)
             <a href="/{{ $duongDan }}" class="{{ request()->is($duongDan) ? 'active' : '' }}">{{ $ten }}</a>
         @endforeach
 
-        <form method="post" action="/admin/logout" class="mt-auto">
-            @csrf
-            <button class="btn btn-outline-danger w-100">Đăng xuất</button>
-        </form>
     </aside>
     @endauth
 
     <main class="noi-dung">
+        @auth
+        <header class="thanh-quan-tri">
+            <h1>@yield('title')</h1>
+            <form method="post" action="/admin/logout">
+                @csrf
+                <button type="submit">Đăng xuất</button>
+            </form>
+        </header>
+        @endauth
         @if (session('success'))
             <div class="alert alert-success">{{ session('success') }}</div>
         @endif

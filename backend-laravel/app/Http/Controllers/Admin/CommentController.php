@@ -10,7 +10,7 @@ class CommentController extends Controller
 {
     public function index()
     {
-        $comments = Comment::with(['task', 'user'])->latest('id')->get();
+        $comments = Comment::with(['task', 'user'])->latest('id')->paginate(10);
 
         return view('admin.comments', ['comments' => $comments]);
     }

@@ -10,7 +10,7 @@ class UserController extends Controller
 {
     public function index()
     {
-        $users = User::orderBy('id')->get();   // lấy tất cả người dùng
+        $users = User::orderBy('id')->paginate(10);
         return view('admin.users', ['users' => $users]);
     }
 

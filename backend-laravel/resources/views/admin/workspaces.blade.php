@@ -1,6 +1,6 @@
 @extends('admin.layout')
+@section('title', 'Nhóm làm việc')
 @section('content')
-<h1>Nhóm làm việc</h1>
 <table class="table">
     <tr>
         <th>Tên</th>
@@ -26,4 +26,5 @@
     </tr>
     @endforeach
 </table>
+{{ $workspaces->links() }}
 @endsection

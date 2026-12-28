@@ -1,7 +1,7 @@
 @extends('admin.layout')
+@section('title', 'Tài liệu')
 @section('content')
 
-<h1>Tài liệu</h1>
 <table class="table">
     <tr>
         <th>Tên file</th>
@@ -27,4 +27,5 @@
     </tr>
     @endforeach
 </table>
+{{ $documents->links() }}
 @endsection

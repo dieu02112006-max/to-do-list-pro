@@ -1,7 +1,7 @@
 @extends('admin.layout')
+@section('title', 'Công việc nhóm')
 @section('content')
 
-<h1>Công việc nhóm</h1>
 <table class="table">
     <tr><th>Tiêu đề</th><th>Nhóm</th><th>Người làm</th><th>Trạng thái</th><th></th></tr>
     @foreach ($tasks as $task)

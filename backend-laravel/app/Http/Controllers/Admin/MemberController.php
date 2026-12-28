@@ -21,7 +21,7 @@ class MemberController extends Controller
             ->select('users.id', 'users.name', 'users.email', 'workspaces.id as workspace_id',
                 'workspaces.name as workspace_name', 'workspace_user.role')
             ->orderBy('workspaces.name')->orderBy('users.name')
-            ->paginate(20)->withQueryString();
+            ->paginate(10)->withQueryString();
 
         return view('admin.members', compact('groups', 'groupId', 'members'));
     }

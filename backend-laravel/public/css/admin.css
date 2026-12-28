@@ -116,6 +116,92 @@ select {
     padding: 28px;
 }
 
+.thanh-quan-tri {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 12px;
+}
+
+.thanh-quan-tri h1 {
+    margin: 0;
+    font-size: clamp(1.7rem, 3vw, 2.5rem);
+    line-height: 1.15;
+}
+
+.thanh-quan-tri form {
+    flex-shrink: 0;
+    margin: 0;
+}
+
+.noi-dung .pagination {
+    margin: 12px 0;
+    gap: 6px;
+    flex-wrap: wrap;
+}
+
+.noi-dung .pagination .page-link {
+    color: var(--dam);
+    background: #dde9c3;
+    border: 1px solid var(--dam);
+    border-radius: 8px;
+    font-weight: 600;
+    padding: 6px 12px;
+}
+
+.noi-dung .pagination .page-link:hover {
+    color: var(--dam);
+    background: var(--chanh);
+    border-color: var(--dam);
+}
+
+.noi-dung .pagination .active .page-link {
+    color: var(--dam);
+    background: var(--chanh);
+    border-color: var(--dam);
+    box-shadow: 2px 2px 0 var(--dam);
+}
+
+.noi-dung .pagination .disabled .page-link {
+    color: #777d72;
+    background: #e9e8df;
+    border-color: var(--vien);
+    box-shadow: none;
+}
+
+.tab-thong-ke {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin: 16px 0 24px;
+}
+
+.tab-thong-ke a {
+    color: var(--dam);
+    background: var(--the);
+    border: 1px solid var(--vien);
+    border-radius: 10px;
+    padding: 6px 12px;
+    font-weight: 600;
+    text-decoration: none;
+}
+
+.tab-thong-ke a.active {
+    background: var(--chanh);
+    border-color: var(--dam);
+}
+
+.the-thong-ke .so {
+    line-height: 1.2;
+    margin: 8px 0;
+}
+
+.the-thong-ke p {
+    margin: 0;
+    font-size: 0.95rem;
+}
+
 @media (max-width: 700px) {
     .khung-trang {
         flex-direction: column;
