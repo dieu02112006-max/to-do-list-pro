@@ -1,98 +1,49 @@
-import * as Device from 'expo-device';
-import { Platform, StyleSheet } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
+import React, { useState } from 'react';
+import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { useRouter } from 'expo-router';
+import { Button, C, Heading, Screen, ui } from '@/components/atlas-ui';
+import { TaskBoard } from '@/components/task-board';
+import { AtlasHero } from '@/components/atlas-hero';
+import { useWorkspace } from '@/lib/workspace-store';
+import { useTodayLabel } from '@/hooks/use-hydration';
 
-import { AnimatedIcon } from '@/components/animated-icon';
-import { HintRow } from '@/components/hint-row';
-import { ThemedText } from '@/components/themed-text';
-import { ThemedView } from '@/components/themed-view';
-import { WebBadge } from '@/components/web-badge';
-import { BottomTabInset, MaxContentWidth, Spacing } from '@/constants/theme';
-
-function getDevMenuHint() {
-  if (Platform.OS === 'web') {
-    return <ThemedText type="small">use browser devtools</ThemedText>;
-  }
-  if (Device.isDevice) {
-    return (
-      <ThemedText type="small">
-        shake device or press <ThemedText type="code">m</ThemedText> in terminal
-      </ThemedText>
-    );
-  }
-  const shortcut = Platform.OS === 'android' ? 'cmd+m (or ctrl+m)' : 'cmd+d';
-  return (
-    <ThemedText type="small">
-      press <ThemedText type="code">{shortcut}</ThemedText>
-    </ThemedText>
-  );
+export default function Home() {
+  const { tasks } = useWorkspace();
+  const [filter, setFilter] = useState<'all' | 'personal' | 'group'>('all');
+  const router = useRouter();
+  const today = useTodayLabel();
+  return <Screen>
+    <View style={s.meta}><Text style={ui.eyebrow}>01 / Không gian Mạch</Text>
+      <Text style={ui.eyebrow}>{today}</Text></View>
+    <AtlasHero section="Tổng quan" title="Bản đồ hôm nay." subtitle="Theo dõi từng chặng và đưa công việc về đúng vị trí." />
+    <View style={s.metrics}>
+      {([['todo', 'Chờ xử lý', C.green], ['doing', 'Đang làm', C.orange], ['done', 'Hoàn thành', C.blue]] as const).map(([key, label, color]) =>
+        <View key={key} style={[s.metric, { backgroundColor: color }]}>
+          <Text style={s.metricNumber}>{String(tasks.filter(t => t.status === key).length).padStart(2, '0')}</Text>
+          <Text style={s.metricLabel}>{label}</Text>
+        </View>)}
+    </View>
+    <View style={{ gap: 8 }}>
+      <Heading eyebrow="02 / Bảng công việc" title="Các chặng công việc" />
+      <View style={s.controls}>
+        <View style={s.filters}>{([['all', 'Tất cả'], ['personal', 'Cá nhân'], ['group', 'Nhóm']] as const).map(([key, label]) =>
+          <Pressable key={key} onPress={() => setFilter(key)} style={[s.filter, filter === key && { backgroundColor: C.paper }]}>
+            <Text style={s.filterText}>{label}</Text></Pressable>)}</View>
+        <Button label="+ Thêm việc" onPress={() => router.push('/task-form')} />
+      </View>
+    </View>
+    <TaskBoard tasks={tasks.filter(t => filter === 'all' || t.kind === filter)} />
+    <Text style={ui.eyebrow}>Mạch / Atlas · Dữ liệu mẫu</Text>
+  </Screen>;
 }
-
-export default function HomeScreen() {
-  return (
-    <ThemedView style={styles.container}>
-      <SafeAreaView style={styles.safeArea}>
-        <ThemedView style={styles.heroSection}>
-          <AnimatedIcon />
-          <ThemedText type="title" style={styles.title}>
-            Welcome to&nbsp;Expo
-          </ThemedText>
-        </ThemedView>
-
-        <ThemedText type="code" style={styles.code}>
-          get started
-        </ThemedText>
-
-        <ThemedView type="backgroundElement" style={styles.stepContainer}>
-          <HintRow
-            title="Try editing"
-            hint={<ThemedText type="code">src/app/index.tsx</ThemedText>}
-          />
-          <HintRow title="Dev tools" hint={getDevMenuHint()} />
-          <HintRow
-            title="Fresh start"
-            hint={<ThemedText type="code">npm run reset-project</ThemedText>}
-          />
-        </ThemedView>
-
-        {Platform.OS === 'web' && <WebBadge />}
-      </SafeAreaView>
-    </ThemedView>
-  );
-}
-
-const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    justifyContent: 'center',
-    flexDirection: 'row',
-  },
-  safeArea: {
-    flex: 1,
-    paddingHorizontal: Spacing.four,
-    alignItems: 'center',
-    gap: Spacing.three,
-    paddingBottom: BottomTabInset + Spacing.three,
-    maxWidth: MaxContentWidth,
-  },
-  heroSection: {
-    alignItems: 'center',
-    justifyContent: 'center',
-    flex: 1,
-    paddingHorizontal: Spacing.four,
-    gap: Spacing.four,
-  },
-  title: {
-    textAlign: 'center',
-  },
-  code: {
-    textTransform: 'uppercase',
-  },
-  stepContainer: {
-    gap: Spacing.three,
-    alignSelf: 'stretch',
-    paddingHorizontal: Spacing.three,
-    paddingVertical: Spacing.four,
-    borderRadius: Spacing.four,
-  },
+const s = StyleSheet.create({
+  meta: { flexDirection: 'row', justifyContent: 'space-between', gap: 8, flexWrap: 'wrap' },
+  metrics: { flexDirection: 'row', gap: 8 },
+  metric: { flex: 1, borderWidth: 1, borderColor: C.line, borderRadius: 13, padding: 12, gap: 2 },
+  metricNumber: { color: C.ink, fontSize: 28, fontFamily: 'Georgia' },
+  metricLabel: { color: C.ink, fontWeight: '700', fontSize: 12 },
+  controls: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', gap: 12 },
+  filters: { flexDirection: 'row', backgroundColor: '#dfe2d4', borderRadius: 10, padding: 3 },
+  filter: { paddingHorizontal: 10, paddingVertical: 8, borderRadius: 8 },
+  filterText: { color: C.ink, fontWeight: '700', fontSize: 13 },
 });
