@@ -1,7 +1,10 @@
+@extends('admin.layout')
+@section('content')
+
 <h1>Người dùng</h1>
 <a href="/admin">Về trang thống kê</a>
 
-<table border="1" cellpadding="8">
+<table class="table">
     <tr>
         <th>ID</th><th>Tên</th><th>Email</th><th>Trạng thái</th><th>Thao tác</th>
     </tr>
@@ -22,3 +25,4 @@
     </tr>
     @endforeach
 </table>
+@endsection

@@ -1,11 +1,14 @@
+@extends('admin.layout')
+@section('content')
+
 <h1>Công việc nhóm</h1>
-<table border="1" cellpadding="8">
+<table class="table">
     <tr><th>Tiêu đề</th><th>Nhóm</th><th>Người làm</th><th>Trạng thái</th><th></th></tr>
     @foreach ($tasks as $task)
     <tr>
         <td>{{ $task->title }}</td>
         <td>{{ $task->workspace->name }}</td>
-        <td>{{ $task->assignee?->name ?? 'Chưa giao' }}</td>
+        <td>{{ $task->assignment?->user?->name ?? 'Chưa giao' }}</td>
         <td>
             <form method="post" action="/admin/tasks/{{ $task->id }}">
                 @csrf
@@ -29,3 +32,5 @@
     </tr>
     @endforeach
 </table>
+{{ $tasks->links() }}
+@endsection

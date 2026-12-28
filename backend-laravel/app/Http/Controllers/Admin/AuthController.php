@@ -29,4 +29,11 @@ class AuthController extends Controller
         // 3. Sai thì quay lại form, kèm thông báo
         return back()->withErrors(['email' => 'Sai email hoặc mật khẩu']);
     }
+    public function logout(Request $request)
+    {
+        Auth::logout();
+        $request->session()->invalidate();
+        $request->session()->regenerateToken();
+        return redirect('/admin/login');
+    }
 }

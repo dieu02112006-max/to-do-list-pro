@@ -1,0 +1,129 @@
+:root {
+    --nen: #f0eee6;
+    --the: #faf9f3;
+    --vien: #c5c7bb;
+    --dam: #1c2b22;
+    --chanh: #d6f77a;
+}
+
+body {
+    min-height: 100vh;
+    background: var(--nen) radial-gradient(#cfccc0 1px, transparent 1px) 0 0 / 14px 14px;
+    color: var(--dam);
+    font-family: "Segoe UI", sans-serif;
+}
+
+h1,
+h2,
+.so {
+    font-family: "Source Serif 4", Georgia, serif;
+}
+
+.menu a {
+    color: var(--dam);
+    text-decoration: none;
+    font-weight: 600;
+    padding: 8px 14px;
+    border-radius: 10px;
+}
+
+.menu a.active {
+    background: var(--dam);
+    color: var(--chanh);
+}
+
+main button {
+    background: var(--chanh);
+    color: var(--dam);
+    font-weight: 600;
+    border: 1px solid var(--dam);
+    border-radius: 10px;
+    padding: 6px 14px;
+    box-shadow: 2px 2px 0 var(--dam);
+}
+
+input,
+select {
+    background: var(--the);
+    border: 1px solid var(--vien);
+    border-radius: 8px;
+    padding: 6px 10px;
+}
+
+.table {
+    --bs-table-bg: var(--the);
+    border-color: var(--vien);
+}
+
+.khung {
+    background: var(--the);
+    border: 1px solid var(--vien);
+    border-radius: 14px;
+    padding: 16px;
+}
+
+.the {
+    border: 1px solid var(--vien);
+    border-radius: 14px;
+    padding: 16px;
+    height: 100%;
+}
+
+.the .so {
+    font-size: 2.8rem;
+}
+
+.xanh-la {
+    background: #dde9c3;
+}
+
+.cam {
+    background: #f5d0b1;
+}
+
+.xanh-bien {
+    background: #d9e3ef;
+}
+
+.toi {
+    background: #293a2e;
+    color: #faf9f3;
+}
+
+.khung-trang {
+    display: flex;
+    min-height: 100vh;
+}
+
+.sidebar {
+    width: 230px;
+    flex-shrink: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    padding: 20px 14px;
+    background: #f6f4ea;
+    border-right: 1px solid var(--vien);
+    position: sticky;
+    top: 0;
+    height: 100vh;
+    overflow-y: auto;
+}
+
+.noi-dung {
+    flex: 1;
+    min-width: 0;
+    padding: 28px;
+}
+
+@media (max-width: 700px) {
+    .khung-trang {
+        flex-direction: column;
+    }
+
+    .sidebar {
+        width: 100%;
+        height: auto;
+        position: static;
+    }
+}
