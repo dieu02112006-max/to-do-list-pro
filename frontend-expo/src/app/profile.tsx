@@ -32,10 +32,10 @@ export default function Profile() {
   if (!signedIn) return <Screen mapBackground><Heading title="Hồ sơ cá nhân" /><Text style={ui.subtitle}>Vui lòng đăng nhập để xem hồ sơ.</Text></Screen>;
   return <Screen mapBackground>
     <Heading title="Hồ sơ cá nhân" />
-    <View style={s.hero}>
+    <View style={[s.hero, width < 600 && { padding: 14 }]}>
       <View style={s.heroRing} /><View style={s.heroRingInner} />
       <View style={s.heroRow}>
-        <MemberAvatar name={name} id={userId} size={80} />
+        <MemberAvatar name={name} id={userId} size={width < 600 ? 56 : 80} />
         <View style={s.heroIdentity}>
           <Text style={s.heroName}>{name}</Text>
           <Text style={s.heroEmail}>{email}</Text>
@@ -71,7 +71,7 @@ export default function Profile() {
       </View>)}
     </View>
     <View style={[s.columns, width >= 900 && { flexDirection: 'row' }]}>
-      <View style={s.column}>
+      <View style={[s.column, width >= 900 && { flex: 1 }]}>
         <View style={s.card}>
           <Text style={s.sectionTitle}>Thông tin tài khoản</Text>
           {([
@@ -97,7 +97,7 @@ export default function Profile() {
           {!groups.length && <Text style={ui.subtitle}>Bạn chưa tham gia nhóm nào.</Text>}
         </View>
       </View>
-      <View style={s.column}>
+      <View style={[s.column, width >= 900 && { flex: 1 }]}>
         <View style={s.card}>
           <Text style={s.sectionTitle}>Tiến độ công việc</Text>
           <Text style={s.progressValue}>{percent}%</Text>
@@ -125,7 +125,7 @@ const s = StyleSheet.create({
   hero: { backgroundColor: C.dark, borderRadius: 22, overflow: 'hidden', padding: 22, borderWidth: 1, borderColor: '#456149' },
   heroRing: { position: 'absolute', right: -55, top: -110, width: 240, height: 240, borderRadius: 120, borderWidth: 22, borderColor: '#354c37' },
   heroRingInner: { position: 'absolute', right: -18, top: -74, width: 165, height: 165, borderRadius: 83, borderWidth: 2, borderColor: '#54734b' },
-  heroRow: { flexDirection: 'row', alignItems: 'center', flexWrap: 'wrap', gap: 16 },
+  heroRow: { flexDirection: 'row', alignItems: 'center', flexWrap: 'wrap', gap: 10 },
   heroIdentity: { flexGrow: 1, flexBasis: 160, gap: 4 },
   heroName: { color: C.paper, fontFamily: 'Georgia', fontSize: 30 },
   heroEmail: { color: '#d5dfcc', fontSize: 15 },
@@ -135,9 +135,9 @@ const s = StyleSheet.create({
   stat: { flexGrow: 1, flexBasis: 140, padding: 15, borderRadius: 15, borderWidth: 1, borderColor: C.line, gap: 4 },
   statValue: { color: C.ink, fontFamily: 'Georgia', fontSize: 30 },
   statLabel: { color: C.ink, fontSize: 13, fontWeight: '700' },
-  columns: { gap: 14 },
-  column: { flex: 1, gap: 14 },
-  card: { backgroundColor: C.paper, borderRadius: 18, borderWidth: 1, borderColor: C.line, padding: 18, gap: 10 },
+  columns: { gap: 10 },
+  column: { minWidth: 0, gap: 10 },
+  card: { backgroundColor: C.paper, borderRadius: 16, borderWidth: 1, borderColor: C.line, padding: 14, gap: 8 },
   sectionTitle: { color: C.ink, fontFamily: 'Georgia', fontSize: 23, marginBottom: 4 },
   detail: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between', gap: 6, borderTopWidth: 1, borderColor: C.line, paddingTop: 9 },
   detailLabel: { color: C.muted, fontSize: 14 },

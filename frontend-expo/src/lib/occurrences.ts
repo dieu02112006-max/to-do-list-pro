@@ -31,7 +31,7 @@ export function occurrences(tasks: Task[], from: Date, to: Date): Occurrence[] {
       const date = dateKey(start);
       const exception = task.exceptions?.find(x => x.occurrence_date.slice(0, 10) === date);
       if (end >= from && !exception?.is_cancelled) {
-        result.push({ task, date, start, end, done: repeat === 'none' ? task.status === 'done' : !!exception?.is_completed });
+        result.push({ task, date, start, end, done: exception ? exception.is_completed : task.status === 'done' });
       }
       if (repeat === 'none') break;
     }

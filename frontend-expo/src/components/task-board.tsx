@@ -5,19 +5,23 @@ import { type Status, type Task, statusLabels, useWorkspace } from '@/lib/worksp
 import { useTaskModal } from './task-modal';
 import { useLocalToday, useResponsiveWidth } from '@/hooks/use-hydration';
 import { useTaskDetail } from '@/hooks/use-task-detail';
+import { PageControls, usePage } from './pagination';
 
 const colors = { todo: '#e0e3d3', doing: '#e9d9c9', done: '#d8e2dc' };
 export function TaskBoard({ tasks }: { tasks: Task[] }) {
   const width = useResponsiveWidth();
   return <View style={[s.board, width >= 900 && { flexDirection: 'row' }]}>
-    {(['todo', 'doing', 'done'] as Status[]).map(status => {
-      const items = tasks.filter(t => t.status === status);
-      return <View key={status} style={[s.column, { backgroundColor: colors[status] }]}>
+    {(['todo', 'doing', 'done'] as Status[]).map(status =>
+    <TaskColumn key={status} status={status} wide={width >= 900} tasks={tasks.filter(t => t.status === status)} />)}
+  </View>;
+}
+function TaskColumn({ status, tasks, wide }: { status: Status; tasks: Task[]; wide: boolean }) {
+  const page = usePage(tasks);
+  return <View style={[s.column, wide && { flex: 1 }, { backgroundColor: colors[status] }]}>
         <Text style={s.columnTitle}>●  {statusLabels[status]}</Text>
-        {items.length ? items.map(task => <TaskCard key={task.id} task={task} />)
+        {tasks.length ? page.items.map(task => <TaskCard key={task.id} task={task} />)
           : <Text style={s.empty}>Chưa có công việc.</Text>}
-      </View>;
-    })}
+        <PageControls {...page} />
   </View>;
 }
 function TaskCard({ task }: { task: Task }) {
@@ -84,7 +88,7 @@ function TaskCard({ task }: { task: Task }) {
 }
 const s = StyleSheet.create({
   board: { gap: 12, alignItems: 'stretch' },
-  column: { flex: 1, borderWidth: 1, borderColor: C.line, borderRadius: 16, padding: 12, gap: 12 },
+  column: { minWidth: 0, borderWidth: 1, borderColor: C.line, borderRadius: 16, padding: 12, gap: 12 },
   row: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', gap: 8 },
   columnTitle: { color: C.ink, fontSize: 16, fontWeight: '800' },
   card: { backgroundColor: C.paper, borderColor: C.line, borderWidth: 1, borderRadius: 13, padding: 14, gap: 12, shadowColor: C.ink, shadowOffset: { width: 0, height: 2 }, shadowOpacity: .18, shadowRadius: 0, elevation: 1 },

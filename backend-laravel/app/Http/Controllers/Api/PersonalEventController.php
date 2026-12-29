@@ -42,7 +42,11 @@ class PersonalEventController extends Controller
         $data = $this->data($request);
         $this->calendar($request, $data['calendar_id']);
         DB::transaction(function () use ($event, $data) {
+            $statusChanged = isset($data['status']) && $event->status !== $data['status'];
             $event->update(collect($data)->except(['steps', 'reminders'])->all());
+            if ($statusChanged) {
+                $event->exceptions()->update(['is_completed' => $data['status'] === 'done']);
+            }
             $this->children($event, $data);
         });
         return $event->fresh()->load(['steps', 'reminders', 'exceptions']);
@@ -59,6 +63,35 @@ class PersonalEventController extends Controller
     {
         $this->owner($request, $event);
         $data = $request->validate(['is_cancelled' => ['sometimes', 'boolean'], 'is_completed' => ['sometimes', 'boolean']]);
+        $this->assertOccurrence($event, $date);
+        $exception = $event->exceptions()->firstOrNew(['occurrence_date' => $date]);
+        if (!$exception->exists) {
+            $exception->is_completed = $event->status === 'done';
+        }
+        $exception->fill($data)->save();
+        return $exception;
+    }
+
+    public function override(Request $request, Event $event, string $date)
+    {
+        $this->owner($request, $event);
+        $this->assertOccurrence($event, $date);
+        $data = $this->data($request);
+        $this->calendar($request, $data['calendar_id']);
+        $data['repeat_type'] = 'none';
+        $data['repeat_interval'] = 1;
+        $data['repeat_until'] = null;
+        $copy = DB::transaction(function () use ($event, $date, $data) {
+            $copy = Event::create(collect($data)->except(['steps', 'reminders'])->all());
+            $this->children($copy, $data);
+            $event->exceptions()->updateOrCreate(['occurrence_date' => $date], ['is_cancelled' => true]);
+            return $copy;
+        });
+        return response()->json($copy->load(['steps', 'reminders', 'exceptions']), 201);
+    }
+
+    private function assertOccurrence(Event $event, string $date): void
+    {
         abort_unless(preg_match('/^\d{4}-\d{2}-\d{2}$/', $date) && strtotime($date), 422, 'Ngày không hợp lệ.');
         $day = Carbon::parse($date)->startOfDay();
         $start = $event->start_at->copy()->startOfDay();
@@ -77,7 +110,6 @@ class PersonalEventController extends Controller
             };
         }
         abort_unless($matches, 422, 'Ngày không thuộc chuỗi lặp.');
-        return $event->exceptions()->updateOrCreate(['occurrence_date' => $date], $data);
     }
 
     public function step(Request $request, Event $event, EventStep $step)

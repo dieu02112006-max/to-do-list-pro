@@ -3,6 +3,7 @@ import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { useRouter } from 'expo-router';
 import { Button, C, Field, ui } from './atlas-ui';
 import { MemberAvatar, PanelBanner, PanelSearch } from './group-panel-ui';
+import { PageControls, usePage } from './pagination';
 import { type Group, useWorkspace } from '@/lib/workspace-store';
 
 export function GroupMembersPanel({ group }: { group: Group }) {
@@ -19,10 +20,11 @@ export function GroupMembersPanel({ group }: { group: Group }) {
   const members = [...group.members].sort((a, b) => Number(b.id === group.ownerId) - Number(a.id === group.ownerId));
   const query = search.trim().toLocaleLowerCase('vi');
   const shown = members.filter(m => (m.name + ' ' + m.email).toLocaleLowerCase('vi').includes(query));
+  const page = usePage(shown);
   return <View style={s.section}>
     <PanelBanner title="Thành viên nhóm" subtitle={members.length + ' thành viên trong ' + group.name} accent={C.green} />
     <View style={s.toolbar}>
-      <View style={s.search}><PanelSearch value={search} onChange={setSearch} placeholder="Tìm tên hoặc email" /></View>
+      <View style={s.search}><PanelSearch value={search} onChange={value => { setSearch(value); page.setPage(0); }} placeholder="Tìm tên hoặc email" /></View>
       {owner && <Button label={invite ? 'Đóng lời mời' : '+ Thêm thành viên'} onPress={() => setInvite(!invite)} />}
     </View>
     {invite && <View style={s.form}>
@@ -33,7 +35,7 @@ export function GroupMembersPanel({ group }: { group: Group }) {
       }} />
     </View>}
     <View style={s.grid}>
-      {shown.map(m => <View key={m.id} style={s.member}>
+      {page.items.map(m => <View key={m.id} style={s.member}>
         <View style={s.identity}>
           <MemberAvatar name={m.name} id={m.id} />
           <View style={s.identityText}>
@@ -58,6 +60,7 @@ export function GroupMembersPanel({ group }: { group: Group }) {
         </View>}
       </View>)}
     </View>
+    <PageControls {...page} />
     {!shown.length && <Text style={ui.subtitle}>Không tìm thấy thành viên phù hợp.</Text>}
     <Button label={settings ? 'Đóng cài đặt nhóm' : 'Cài đặt nhóm'} secondary onPress={() => setSettings(!settings)} />
     {settings && <View style={s.form}>

@@ -1,16 +1,25 @@
 @extends('admin.layout')
 
 @section('content')
-<form method="post" action="/admin/login" class="khung mx-auto mt-5" style="max-width: 380px">
+<form method="post" action="/admin/login" class="admin-login-card">
     @csrf
-    <h1 class="h3 mb-3">Đăng nhập quản trị</h1>
+    <div class="admin-login-heading">
+        <h1>Đăng nhập</h1>
+        <p>Truy cập không gian quản trị Mạch Atlas.</p>
+    </div>
 
     @error('email')
     <div class="alert alert-danger">{{ $message }}</div>
     @enderror
 
-    <input class="w-100 mb-2" type="email" name="email" placeholder="Email">
-    <input class="w-100 mb-3" type="password" name="password" placeholder="Mật khẩu">
-    <button class="w-100">Đăng nhập</button>
+    <div class="admin-login-field">
+        <label for="email">Email</label>
+        <input id="email" type="email" name="email" value="{{ old('email') }}" placeholder="ban@example.com" autocomplete="username" required>
+    </div>
+    <div class="admin-login-field">
+        <label for="password">Mật khẩu</label>
+        <input id="password" type="password" name="password" placeholder="Nhập mật khẩu" autocomplete="current-password" required>
+    </div>
+    <button type="submit">Đăng nhập</button>
 </form>
 @endsection

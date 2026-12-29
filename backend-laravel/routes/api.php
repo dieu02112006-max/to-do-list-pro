@@ -21,6 +21,7 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::apiResource('calendars', CalendarController::class);
     Route::apiResource('events', PersonalEventController::class);
     Route::put('/events/{event}/occurrences/{date}', [PersonalEventController::class, 'occurrence']);
+    Route::post('/events/{event}/occurrences/{date}/override', [PersonalEventController::class, 'override']);
     Route::put('/events/{event}/steps/{step}', [PersonalEventController::class, 'step']);
     Route::apiResource('workspaces', GroupController::class);
     Route::post('/workspaces/{workspace}/members', [GroupController::class, 'addMember']);
@@ -36,6 +37,8 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::get('/tasks/{task}/comments', [GroupTaskController::class, 'comments']);
     Route::post('/tasks/{task}/comments', [GroupTaskController::class, 'addComment']);
     Route::get('/workspaces/{workspace}/documents', [GroupDocumentController::class, 'index']);
+    Route::get('/personal-documents', [GroupDocumentController::class, 'personalIndex']);
+    Route::post('/personal-documents', [GroupDocumentController::class, 'personalStore']);
     Route::post('/workspaces/{workspace}/documents', [GroupDocumentController::class, 'store']);
     Route::get('/documents/{document}/download', [GroupDocumentController::class, 'download']);
     Route::delete('/documents/{document}', [GroupDocumentController::class, 'destroy']);

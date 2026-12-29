@@ -8,6 +8,9 @@ import { useWorkspace } from '@/lib/workspace-store';
 import { enableReminders } from '@/lib/reminders';
 import { useLocalToday } from '@/hooks/use-hydration';
 import { addDays, dateKey, occurrences, parseDay } from '@/lib/occurrences';
+import { PersonalCalendar } from '@/components/personal-calendar';
+import { PersonalDocuments } from '@/components/personal-documents';
+import { PageControls, usePage } from '@/components/pagination';
 
 export default function Personal() {
   const { tasks, events, calendars, saveCalendar, removeCalendar } = useWorkspace();
@@ -22,6 +25,7 @@ export default function Personal() {
   const [tab, setTab] = useState<'task' | 'event'>('task');
   const [weekOffset, setWeekOffset] = useState(0);
   const [selectedDay, setSelectedDay] = useState<string | null>(null);
+  const [panel, setPanel] = useState<'calendar' | 'documents' | null>(null);
   const today = useLocalToday();
   const base = parseDay(today || '2000-01-01');
   const monday = addDays(base, -((base.getDay() + 6) % 7) + weekOffset * 7);
@@ -31,6 +35,7 @@ export default function Personal() {
     : events.filter(t => visible(t.calendarId));
   const dated = selectedDay ? occurrences(allItems, parseDay(selectedDay), addDays(parseDay(selectedDay), 1)) : [];
   const items = selectedDay ? dated.map(x => x.task) : allItems;
+  const eventPage = usePage(items);
   return <Screen mapBackground>
     <Text style={{ color: C.ink, fontSize: 30, fontWeight: '800' }}>Cá nhân</Text>
     <View style={{ flexDirection: 'row', gap: 8 }}>
@@ -57,18 +62,21 @@ export default function Personal() {
       </View>
       {selectedDay && <Button label="Xem tất cả" secondary onPress={() => setSelectedDay(null)} />}
     </View>
-    <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 8 }}>
+    <View style={{ flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', gap: 8 }}>
       <Text style={ui.label}>{selectedDay ? 'Ngày ' + selectedDay : tab === 'task' ? 'Tất cả công việc' : 'Tất cả sự kiện'}</Text>
       <Button label={tab === 'task' ? '+ Thêm việc' : '+ Thêm sự kiện'} onPress={() => openTask({ kind: 'personal', personalType: tab })} />
     </View>
     {tab === 'task' ? <TaskBoard tasks={items} /> : <View style={{ gap: 10 }}>
-      {items.map(item => <Pressable key={item.id} onPress={() => openDetail(item)} style={{ backgroundColor: C.paper, borderColor: C.line, borderWidth: 1, borderRadius: 14, padding: 14, gap: 8 }}>
+      {eventPage.items.map(item => <Pressable key={item.id} onPress={() => openDetail(item)} style={{ backgroundColor: C.paper, borderColor: C.line, borderWidth: 1, borderRadius: 14, padding: 14, gap: 8 }}>
         <Text style={[ui.label, { fontSize: 18 }]}>{item.title}</Text>
         <Text style={ui.subtitle}>{item.date}{item.allDay ? ' · Cả ngày' : item.startTime ? ' · ' + item.startTime : ''}</Text>
       </Pressable>)}
       {!items.length && <Text style={ui.subtitle}>Chưa có sự kiện trong khoảng này.</Text>}
+      <PageControls {...eventPage} />
     </View>}
     <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
+      <Button label={panel === 'calendar' ? 'Đóng lịch chi tiết' : 'Lịch chi tiết'} secondary onPress={() => setPanel(panel === 'calendar' ? null : 'calendar')} />
+      <Button label={panel === 'documents' ? 'Đóng tài liệu' : 'Tài liệu cá nhân'} secondary onPress={() => setPanel(panel === 'documents' ? null : 'documents')} />
       <Button label={showCalendars ? 'Đóng cài đặt lịch' : 'Cài đặt lịch'} secondary onPress={() => setShowCalendars(!showCalendars)} />
         {Platform.OS !== 'web' && <Button label="Bật nhắc việc" secondary onPress={() => {
           void enableReminders([...tasks, ...events]).then(ok => setReminderMessage(ok ? 'Đã bật nhắc việc trên thiết bị.' : 'Chưa được cấp quyền thông báo.'))
@@ -76,6 +84,8 @@ export default function Personal() {
         }} />}
       {!!reminderMessage && <Text style={ui.subtitle}>{reminderMessage}</Text>}
     </View>
+    {panel === 'calendar' && <PersonalCalendar calendarId={null} />}
+    {panel === 'documents' && <PersonalDocuments />}
     {showCalendars && <View style={{ backgroundColor: C.paper, padding: 16, borderRadius: 16, gap: 12 }}>
       <Text style={ui.label}>Danh sách lịch</Text>
       {calendars.map(c => <View key={c.id} style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8, alignItems: 'center' }}>

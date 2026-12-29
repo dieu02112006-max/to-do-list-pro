@@ -46,7 +46,7 @@ type Snapshot = {
 export const repeatValues: Record<string, string> = {
   none: 'Không lặp', daily: 'Hằng ngày', weekly: 'Hằng tuần', monthly: 'Hằng tháng', yearly: 'Hằng năm',
 };
-type TaskInput = Omit<Task, 'id'> & { id?: number };
+type TaskInput = Omit<Task, 'id'> & { id?: number; occurrenceDate?: string };
 type Store = {
   ready: boolean; signedIn: boolean; name: string; email: string; userId: number; profile: ProfileUser;
   error: string; clearError: () => void; loading: boolean; refresh: () => Promise<boolean>;
@@ -165,7 +165,11 @@ export function WorkspaceProvider({ children }: { children: ReactNode }) {
         steps: t.steps ?? [],
         reminders: (t.reminder ?? '').split(',').map(s => s.trim()).filter(Boolean).map(Number),
       };
-      await api(t.id ? '/events/' + Math.abs(t.id) : '/events', t.id ? 'PUT' : 'POST', body);
+      if (t.id && t.occurrenceDate) {
+        await api('/events/' + Math.abs(t.id) + '/occurrences/' + t.occurrenceDate + '/override', 'POST', body);
+      } else {
+        await api(t.id ? '/events/' + Math.abs(t.id) : '/events', t.id ? 'PUT' : 'POST', body);
+      }
     }
     await reloadAfterWrite();
   });

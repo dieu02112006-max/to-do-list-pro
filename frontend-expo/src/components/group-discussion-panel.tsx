@@ -3,6 +3,7 @@ import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { useRouter } from 'expo-router';
 import { Button, C, Field, ui } from './atlas-ui';
 import { MemberAvatar, PanelBanner } from './group-panel-ui';
+import { PageControls, usePage } from './pagination';
 import { api } from '@/lib/api';
 import { type Group, type Member, useWorkspace } from '@/lib/workspace-store';
 
@@ -23,6 +24,7 @@ export function GroupDiscussionPanel({ group }: { group: Group }) {
   const { userId } = useWorkspace();
   const router = useRouter();
   const [messages, setMessages] = useState<Message[]>([]);
+  const page = usePage(messages);
   const [hasMore, setHasMore] = useState(false);
   const [draft, setDraft] = useState('');
   const [loading, setLoading] = useState(true);
@@ -69,12 +71,13 @@ export function GroupDiscussionPanel({ group }: { group: Group }) {
     setBusy(true); setError('');
     try {
       const before = messages[messages.length - 1].id;
-      const page = await api<Page>(path + '?before_id=' + before);
+      const result = await api<Page>(path + '?before_id=' + before);
       setMessages(current => {
-        const byId = new Map([...current, ...page.messages].filter(m => !removed.current.has(m.id)).map(m => [m.id, m]));
+        const byId = new Map([...current, ...result.messages].filter(m => !removed.current.has(m.id)).map(m => [m.id, m]));
         return [...byId.values()].sort((a, b) => b.id - a.id);
       });
-      olderLoaded.current = true; setHasMore(page.has_more);
+      page.setPage(Math.floor(messages.length / 10));
+      olderLoaded.current = true; setHasMore(result.has_more);
     } catch (e) { setError(e instanceof Error ? e.message : 'Không tải được bình luận cũ.'); }
     finally { setBusy(false); }
   };
@@ -108,7 +111,7 @@ export function GroupDiscussionPanel({ group }: { group: Group }) {
     {!loading && !messages.length && !error && <View style={s.composer}>
       <Text style={ui.subtitle}>Chưa có bình luận. Hãy bắt đầu cuộc thảo luận của nhóm.</Text>
     </View>}
-    {messages.map(message => <View key={message.id} style={s.message}>
+    {page.items.map(message => <View key={message.id} style={s.message}>
       <View style={s.identity}>
         <MemberAvatar name={message.user.name} id={message.user_id} size={42} />
         <View style={{ flex: 1, gap: 2 }}>
@@ -129,14 +132,15 @@ export function GroupDiscussionPanel({ group }: { group: Group }) {
         <Button label="Hủy" secondary onPress={() => setRemoveId(null)} />
       </View>}
     </View>)}
-    {hasMore && <Button label="Xem bình luận cũ hơn" secondary onPress={() => { void older(); }} />}
+    <PageControls {...page} />
+    {hasMore && page.page === page.count - 1 && <Button label="Xem bình luận cũ hơn" secondary onPress={() => { void older(); }} />}
   </View>;
 }
 
 const s = StyleSheet.create({
   section: { gap: 14 },
   composer: { backgroundColor: C.paper, borderWidth: 1, borderColor: C.line, borderRadius: 16, padding: 16, gap: 10 },
-  headingRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 8 },
+  headingRow: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', gap: 8 },
   message: { backgroundColor: C.paper, borderWidth: 1, borderColor: C.line, borderRadius: 16, padding: 16, gap: 12 },
   identity: { flexDirection: 'row', alignItems: 'center', gap: 10, flexWrap: 'wrap' },
   content: { color: C.ink, fontSize: 16, lineHeight: 24 },

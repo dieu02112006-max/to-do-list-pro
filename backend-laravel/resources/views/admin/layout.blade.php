@@ -17,15 +17,20 @@
         @foreach ([
             'admin' => 'Thống kê',
             'admin/users' => 'Người dùng',
-            'admin/workspaces' => 'Nhóm',
+            'admin/records/workspaces' => 'Không gian làm việc',
             'admin/members' => 'Thành viên nhóm',
-            'admin/tasks' => 'Công việc nhóm',
-            'admin/personal-tasks' => 'Công việc cá nhân',
+            'admin/records/tasks' => 'Công việc nhóm',
+            'admin/records/personal-tasks' => 'Công việc cá nhân',
+            'admin/records/events' => 'Sự kiện cá nhân',
+            'admin/records/calendars' => 'Lịch cá nhân',
+            'admin/records/event-steps' => 'Bước nhỏ',
+            'admin/records/event-reminders' => 'Nhắc lịch',
+            'admin/records/event-exceptions' => 'Ngoại lệ lịch',
             'admin/assignments' => 'Phân công',
-            'admin/comments' => 'Bình luận',
+            'admin/records/comments' => 'Bình luận',
             'admin/documents' => 'Tài liệu',
         ] as $duongDan => $ten)
-            <a href="/{{ $duongDan }}" class="{{ request()->is($duongDan) ? 'active' : '' }}">{{ $ten }}</a>
+            <a href="/{{ $duongDan }}" class="{{ request()->is($duongDan, $duongDan.'/*') ? 'active' : '' }}">{{ $ten }}</a>
         @endforeach
 
     </aside>
