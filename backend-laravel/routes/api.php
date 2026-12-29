@@ -7,6 +7,7 @@ use App\Http\Controllers\Api\WorkspaceDataController;
 use App\Http\Controllers\Api\GroupController;
 use App\Http\Controllers\Api\GroupTaskController;
 use App\Http\Controllers\Api\GroupDocumentController;
+use App\Http\Controllers\Api\WorkspaceMessageController;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 
@@ -24,6 +25,9 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::apiResource('workspaces', GroupController::class);
     Route::post('/workspaces/{workspace}/members', [GroupController::class, 'addMember']);
     Route::delete('/workspaces/{workspace}/members/{user}', [GroupController::class, 'removeMember']);
+    Route::get('/workspaces/{workspace}/messages', [WorkspaceMessageController::class, 'index']);
+    Route::post('/workspaces/{workspace}/messages', [WorkspaceMessageController::class, 'store']);
+    Route::delete('/workspaces/{workspace}/messages/{message}', [WorkspaceMessageController::class, 'destroy']);
     Route::get('/workspaces/{workspace}/tasks', [GroupTaskController::class, 'index']);
     Route::post('/workspaces/{workspace}/tasks', [GroupTaskController::class, 'store']);
     Route::get('/tasks/{task}', [GroupTaskController::class, 'show']);

@@ -4,6 +4,9 @@ import { api, ApiError, readSession, saveSession } from './api';
 export type Status = 'todo' | 'doing' | 'done';
 export const statusLabels: Record<Status, string> = { todo: 'Chờ xử lý', doing: 'Đang thực hiện', done: 'Hoàn thành' };
 export type Member = { id: number; name: string; email: string };
+export type ProfileUser = Member & {
+  role?: string; created_at?: string | null; email_verified_at?: string | null;
+};
 export type Calendar = { id: number; name: string; color: string; is_default: boolean; is_visible: boolean };
 export type Task = {
   id: number; title: string; kind: 'personal' | 'group'; status: Status;
@@ -21,6 +24,7 @@ export type Comment = { id: number; taskId: number; author: string; text: string
 export type Document = { id: number; groupId: number; name: string; size: number; uploaderId: number; taskId?: number };
 type RawEvent = {
   id: number; calendar_id: number; type: 'task' | 'event'; title: string; description: string | null;
+  status?: Status;
   start_at: string; end_at: string; completed_at: string | null; repeat_type: string;
   repeat_interval: number; repeat_until: string | null;
   all_day: boolean; location: string | null;
@@ -37,14 +41,14 @@ type RawGroup = {
   documents: { id: number; name: string; size: number; uploaded_by: number; task_id: number | null }[];
 };
 type Snapshot = {
-  user: Member; groups: RawGroup[]; calendars: (Calendar & { events: RawEvent[] })[];
+  user: ProfileUser; groups: RawGroup[]; calendars: (Calendar & { events: RawEvent[] })[];
 };
 export const repeatValues: Record<string, string> = {
   none: 'Không lặp', daily: 'Hằng ngày', weekly: 'Hằng tuần', monthly: 'Hằng tháng', yearly: 'Hằng năm',
 };
 type TaskInput = Omit<Task, 'id'> & { id?: number };
 type Store = {
-  ready: boolean; signedIn: boolean; name: string; email: string; userId: number;
+  ready: boolean; signedIn: boolean; name: string; email: string; userId: number; profile: ProfileUser;
   error: string; clearError: () => void; loading: boolean; refresh: () => Promise<boolean>;
   signIn: (email: string, password: string, name?: string) => Promise<boolean>;
   signOut: () => Promise<boolean>; setName: (name: string) => Promise<boolean>;
@@ -65,7 +69,7 @@ type Store = {
 function mapSnapshot(data: Snapshot) {
   const personal: Task[] = data.calendars.flatMap(c => c.events.map(e => ({
     id: -e.id, kind: 'personal' as const, personalType: e.type, title: e.title,
-    status: e.completed_at ? 'done' as const : 'todo' as const,
+    status: e.completed_at ? 'done' as const : e.status ?? 'todo',
     completedAt: e.completed_at ?? undefined,
     date: e.start_at.slice(0, 10), end: e.end_at.slice(0, 10),
     startTime: e.start_at.slice(11, 16), endTime: e.end_at.slice(11, 16),
@@ -97,7 +101,7 @@ function mapSnapshot(data: Snapshot) {
 }
 type Data = ReturnType<typeof mapSnapshot>;
 const empty: Data = {
-  user: { id: 0, name: '', email: '' }, calendars: [], tasks: [], events: [], groups: [], comments: [], documents: [],
+  user: { id: 0, name: '', email: '' } as ProfileUser, calendars: [], tasks: [], events: [], groups: [], comments: [], documents: [],
 };
 const Context = createContext<Store | null>(null);
 
@@ -153,7 +157,7 @@ export function WorkspaceProvider({ children }: { children: ReactNode }) {
       const end = (t.end || t.date) + ' ' + (t.allDay ? '23:59' : t.endTime || t.startTime || '09:00') + ':00';
       const body = {
         calendar_id: t.calendarId || data.calendars.find(c => c.is_default)?.id,
-        type: t.personalType ?? 'task', title: t.title, description: t.description,
+        type: t.personalType ?? 'task', status: t.status, title: t.title, description: t.description,
         all_day: t.allDay ?? false, location: t.location || null,
         start_at: start, end_at: end, repeat_type: Object.keys(repeatValues).find(k => repeatValues[k] === t.repeat) ?? 'none',
         repeat_interval: t.repeatInterval || 1, repeat_until: t.repeatUntil || null,
@@ -166,7 +170,7 @@ export function WorkspaceProvider({ children }: { children: ReactNode }) {
     await reloadAfterWrite();
   });
   const value: Store = {
-    ready, signedIn, name: data.user.name, email: data.user.email, userId: data.user.id,
+    ready, signedIn, name: data.user.name, email: data.user.email, userId: data.user.id, profile: data.user,
     error, clearError: () => setError(''), loading: loadingCount > 0,
     refresh: () => run(refresh),
     signIn: (email, password, name) => run(async () => {

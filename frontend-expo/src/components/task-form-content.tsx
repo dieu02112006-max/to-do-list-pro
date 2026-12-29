@@ -5,6 +5,7 @@ import { type Status, repeatValues, statusLabels, useWorkspace } from '@/lib/wor
 import { useLocalToday } from '@/hooks/use-hydration';
 import { openDocument, pickDocument } from '@/lib/documents';
 import { occurrences } from '@/lib/occurrences';
+import { DateField, TimeField } from './date-time-field';
 
 export type TaskFormParams = { id?: number; kind?: 'personal' | 'group'; groupId?: number; personalType?: 'task' | 'event' };
 export function TaskFormContent({ params, onClose }: { params: TaskFormParams; onClose: () => void }) {
@@ -54,10 +55,10 @@ export function TaskFormContent({ params, onClose }: { params: TaskFormParams; o
       setError('Thời gian kết thúc phải từ thời gian bắt đầu trở đi.'); return;
     }
     if (kind === 'personal' && (!/^\d{4}-\d{2}-\d{2}$/.test(date) || !/^\d{2}:\d{2}$/.test(startTime) || !/^\d{2}:\d{2}$/.test(endTime))) {
-      setError('Nhập ngày YYYY-MM-DD và giờ HH:mm.'); return;
+      setError('Nhập ngày theo dạng 2027-01-15 và giờ theo dạng 09:30.'); return;
     }
     const ok = await store.saveTask({
-      id: existing?.id, title: title.trim(), description, kind, status: kind === 'personal' && status === 'doing' ? 'todo' : status,
+      id: existing?.id, title: title.trim(), description, kind, status,
       date, end, calendarId, personalType, startTime, endTime, allDay, location, priority,
       repeatInterval: Number(interval) || 1, repeatUntil: until,
       groupId: kind === 'group' ? groupId : undefined,
@@ -69,53 +70,60 @@ export function TaskFormContent({ params, onClose }: { params: TaskFormParams; o
     if (ok) onClose();
   };
   return <Screen>
-    <Heading title={existing ? 'Sửa công việc' : 'Thêm công việc'} />
+    <Heading title={personalType === 'event' && kind === 'personal'
+      ? (existing ? 'Sửa sự kiện' : 'Thêm sự kiện') : (existing ? 'Sửa công việc' : 'Thêm công việc')} />
     <View style={s.card}>
       {!existing && <>
-        <Text style={ui.label}>Loại công việc</Text>
+        <Text style={ui.label}>Bạn làm một mình hay cùng nhóm?</Text>
         <View style={s.row}>{(['personal', 'group'] as const).map(k =>
-          <Button key={k} label={k === 'personal' ? 'Cá nhân' : 'Nhóm'} secondary={kind !== k} onPress={() => setKind(k)} />)}</View>
+          <Button key={k} label={k === 'personal' ? 'Việc cá nhân' : 'Việc nhóm'} secondary={kind !== k} onPress={() => setKind(k)} />)}</View>
       </>}
-      <Field label="Tên công việc" value={title} onChangeText={setTitle} placeholder="Nhập tên công việc" />
-      <Field label="Mô tả" value={description} onChangeText={setDescription} multiline placeholder="Nội dung công việc" />
-      <Field label={kind === 'personal' ? 'Ngày bắt đầu' : 'Hạn hoàn thành (có thể để trống)'} value={date} onChangeText={setDate} placeholder="YYYY-MM-DD" />
+      <Field label="Tên việc hoặc sự kiện" value={title} onChangeText={setTitle} placeholder="Ví dụ: Nộp báo cáo tuần" />
+      <Field label="Chi tiết cần làm" hint="Có thể để trống nếu bạn không cần ghi chú." value={description} onChangeText={setDescription} multiline placeholder="Ví dụ: Chuẩn bị nội dung và gửi cho trưởng nhóm" />
+      <DateField label={kind === 'personal' ? 'Ngày bắt đầu' : 'Ngày phải hoàn thành'} optional={kind === 'group'}
+        value={date} onChange={setDate} />
       {kind === 'personal' && <>
-        <Text style={ui.label}>Loại mục lịch</Text>
+        <Text style={ui.label}>Bạn muốn tạo việc hay sự kiện?</Text>
         <View style={s.row}>{(['task', 'event'] as const).map(k =>
           <Button key={k} label={k === 'task' ? 'Việc cần làm' : 'Sự kiện'} secondary={personalType !== k} onPress={() => setPersonalType(k)} />)}</View>
-        <Text style={ui.label}>Lịch</Text>
+        <Text style={ui.label}>Lưu vào lịch nào?</Text>
         <View style={s.row}>{store.calendars.map(c =>
           <Button key={c.id} label={c.name} secondary={calendarId !== c.id} onPress={() => setCalendarId(c.id)} />)}</View>
         <Button label={allDay ? '✓ Cả ngày' : 'Cả ngày'} secondary={!allDay} onPress={() => setAllDay(!allDay)} />
-        {!allDay && <Field label="Giờ bắt đầu" value={startTime} onChangeText={setStartTime} placeholder="HH:mm" />}
-        <Field label="Ngày kết thúc" value={end} onChangeText={setEnd} placeholder="YYYY-MM-DD" />
-        {!allDay && <Field label="Giờ kết thúc" value={endTime} onChangeText={setEndTime} placeholder="HH:mm" />}
+        {!allDay && <TimeField label="Giờ bắt đầu" value={startTime} onChange={setStartTime} />}
+        <DateField label="Ngày kết thúc" value={end} onChange={setEnd} optional />
+        {!allDay && <TimeField label="Giờ kết thúc" value={endTime} onChange={setEndTime} />}
         {personalType === 'event' && <Field label="Địa điểm" value={location} onChangeText={setLocation} />}
       </>}
       {(personalType === 'task' || kind === 'group') && canChangeStatus ? <>
-        <Text style={ui.label}>Trạng thái</Text>
-        <View style={s.row}>{(kind === 'personal' ? ['todo', 'done'] : ['todo', 'doing', 'done']).map(k =>
+        <Text style={ui.label}>Tiến độ hiện tại</Text>
+        <View style={s.row}>{['todo', 'doing', 'done'].map(k =>
           <Button key={k} label={statusLabels[k as Status]} secondary={status !== k} onPress={() => setStatus(k as Status)} />)}</View>
       </> : null}
       {kind === 'personal' ? <>
-        <Text style={ui.label}>Lặp lại</Text>
+        <Text style={ui.label}>Việc này có lặp lại không?</Text>
         <View style={s.row}>{Object.values(repeatValues).map(k =>
           <Button key={k} label={k} secondary={repeat !== k} onPress={() => setRepeat(k)} />)}</View>
         {repeat !== 'Không lặp' && <>
-          <Field label="Mỗi bao nhiêu chu kỳ" value={interval} onChangeText={setInterval} keyboardType="number-pad" />
-          <Field label="Ngày kết thúc lặp" value={until} onChangeText={setUntil} placeholder="YYYY-MM-DD" />
+          <Field label={'Lặp mỗi bao nhiêu ' + (repeat === 'Hằng ngày' ? 'ngày' : repeat === 'Hằng tuần' ? 'tuần' : repeat === 'Hằng tháng' ? 'tháng' : 'năm') + '?'}
+            hint="Nhập 1 để lặp mỗi lần theo lựa chọn ở trên, 2 để cách một lần."
+            value={interval} onChangeText={setInterval} keyboardType="number-pad" />
+          <DateField label="Ngày cuối cùng lặp lại" value={until} onChange={setUntil} optional />
         </>}
-        <Field label="Nhắc trước (phút, cách nhau bằng dấu phẩy)" value={reminder} onChangeText={setReminder} />
-        {personalType === 'task' && <Field label="Bước nhỏ, mỗi dòng một bước" value={steps} onChangeText={setSteps} multiline />}
+        <Field label="Nhắc trước giờ bắt đầu bao lâu?" hint="Nhập số phút, ví dụ 15 hoặc 15, 60 để nhắc hai lần. Để trống nếu không cần nhắc."
+          value={reminder} onChangeText={setReminder} placeholder="15, 60" />
+        {personalType === 'task' && <Field label="Các bước cần làm" hint="Mỗi dòng nhập một bước, ví dụ: Chuẩn bị tài liệu."
+          value={steps} onChangeText={setSteps} multiline />}
       </> : <>
-        <Text style={ui.label}>Ưu tiên</Text>
+        <Text style={ui.label}>Mức độ ưu tiên</Text>
         <View style={s.row}>{[['low', 'Thấp'], ['medium', 'Trung bình'], ['high', 'Cao']].map(([key, label]) =>
           <Button key={key} label={label} secondary={priority !== key} onPress={() => setPriority(key)} />)}</View>
-        <Field label="Giờ đến hạn" value={startTime} onChangeText={setStartTime} placeholder="HH:mm" />
-        <Text style={ui.label}>Nhóm</Text>
+        <TimeField label="Giờ phải hoàn thành" value={startTime} onChange={setStartTime} />
+        <Text style={ui.label}>Giao cho nhóm nào?</Text>
+        {!store.groups.length && <Text style={ui.subtitle}>Bạn cần tạo nhóm ở trang Nhóm trước khi giao việc.</Text>}
         <View style={s.row}>{store.groups.filter(g => !existing || g.id === existing.groupId).map(g =>
           <Button key={g.id} label={g.name} secondary={groupId !== g.id} onPress={() => { setGroupId(g.id); setAssignee(undefined); }} />)}</View>
-        <Text style={ui.label}>Người được giao</Text>
+        <Text style={ui.label}>Ai sẽ thực hiện?</Text>
         <View style={s.row}>
           <Button label="Chưa giao" secondary={assignee !== undefined} onPress={() => setAssignee(undefined)} />
           {group?.members.map(m => <Button key={m.id} label={m.name} secondary={assignee !== m.id} onPress={() => setAssignee(m.id)} />)}
@@ -157,7 +165,7 @@ export function TaskFormContent({ params, onClose }: { params: TaskFormParams; o
     </View>}
     {existing?.kind === 'personal' && existing.repeat && existing.repeat !== 'Không lặp' && <View style={s.card}>
       <Text style={ui.label}>Thao tác một lần lặp</Text>
-      <Field label="Ngày của lần lặp" value={occurrenceDate} onChangeText={setOccurrenceDate} placeholder="YYYY-MM-DD" />
+      <DateField label="Ngày của lần lặp" value={occurrenceDate} onChange={setOccurrenceDate} />
       <View style={s.row}>
         <Button label="Hoàn thành lần này" onPress={() => { void store.occurrence(existing.id, occurrenceDate, { is_completed: true }); }} />
         <Button label="Hủy lần này" secondary onPress={() => { void store.occurrence(existing.id, occurrenceDate, { is_cancelled: true }); }} />

@@ -90,8 +90,9 @@ class PersonalEventController extends Controller
 
     private function data(Request $request): array
     {
-        return $request->validate([
+        $data = $request->validate([
             'calendar_id' => ['required', 'integer'], 'type' => ['required', Rule::in(['event', 'task'])],
+            'status' => ['sometimes', Rule::in(['todo', 'doing', 'done'])],
             'title' => ['required', 'string', 'max:255'], 'description' => ['nullable', 'string'],
             'location' => ['nullable', 'string', 'max:255'], 'start_at' => ['required', 'date'],
             'end_at' => ['required', 'date', 'after_or_equal:start_at'], 'all_day' => ['sometimes', 'boolean'],
@@ -102,6 +103,10 @@ class PersonalEventController extends Controller
             'steps' => ['sometimes', 'array'], 'steps.*' => ['string', 'max:255'],
             'reminders' => ['sometimes', 'array'], 'reminders.*' => ['integer', 'min:0', 'max:525600'],
         ]);
+        if ($data['type'] === 'task' && isset($data['status'])) {
+            $data['completed_at'] = $data['status'] === 'done' ? ($data['completed_at'] ?? now()) : null;
+        }
+        return $data;
     }
 
     private function children(Event $event, array $data): void

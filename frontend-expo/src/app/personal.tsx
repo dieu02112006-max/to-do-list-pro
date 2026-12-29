@@ -1,7 +1,6 @@
 import { useState } from 'react';
 import { Platform, Pressable, Text, View } from 'react-native';
 import { Button, C, Field, Screen, ui } from '@/components/atlas-ui';
-import { AtlasHero } from '@/components/atlas-hero';
 import { TaskBoard } from '@/components/task-board';
 import { useTaskDetail } from '@/hooks/use-task-detail';
 import { useTaskModal } from '@/components/task-modal';
@@ -32,8 +31,8 @@ export default function Personal() {
     : events.filter(t => visible(t.calendarId));
   const dated = selectedDay ? occurrences(allItems, parseDay(selectedDay), addDays(parseDay(selectedDay), 1)) : [];
   const items = selectedDay ? dated.map(x => x.task) : allItems;
-  return <Screen>
-    <AtlasHero title="Cá nhân" />
+  return <Screen mapBackground>
+    <Text style={{ color: C.ink, fontSize: 30, fontWeight: '800' }}>Cá nhân</Text>
     <View style={{ flexDirection: 'row', gap: 8 }}>
       <Button label="Công việc" secondary={tab !== 'task'} onPress={() => setTab('task')} />
       <Button label="Sự kiện" secondary={tab !== 'event'} onPress={() => setTab('event')} />

@@ -1,7 +1,6 @@
 import { useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { useRouter } from 'expo-router';
-import { AtlasHero } from '@/components/atlas-hero';
 import { Button, C, Field, Heading, Screen, ui } from '@/components/atlas-ui';
 import { useWorkspace } from '@/lib/workspace-store';
 
@@ -10,8 +9,7 @@ export default function Groups() {
   const [adding, setAdding] = useState(false);
   const [name, setName] = useState('');
   const router = useRouter();
-  return <Screen>
-    <AtlasHero title="Cùng làm việc." />
+  return <Screen mapBackground>
     <Heading title="Không gian nhóm" />
     <Button label="+ Tạo nhóm" onPress={() => setAdding(!adding)} />
     {adding && <View style={s.card}>

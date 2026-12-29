@@ -1,5 +1,5 @@
 import React, { type ReactNode } from 'react';
-import { Pressable, ScrollView, StyleSheet, Text, TextInput, View, type TextInputProps } from 'react-native';
+import { Image, Pressable, ScrollView, StyleSheet, Text, TextInput, View, type TextInputProps } from 'react-native';
 import { usePathname, useRouter, type Href } from 'expo-router';
 import { useWorkspace } from '@/lib/workspace-store';
 import { useResponsiveWidth } from '@/hooks/use-hydration';
@@ -49,10 +49,16 @@ export function MobileNav() {
       <Text style={s.navText}>{link.title}</Text>
     </Pressable>)}</View>;
 }
-export function Screen({ children }: { children: ReactNode }) {
+export function Screen({ children, mapBackground = false }: { children: ReactNode; mapBackground?: boolean }) {
   return <AtlasBackground>
     <ScrollView style={{ flex: 1 }} keyboardShouldPersistTaps="handled"
-      contentContainerStyle={s.screen}>{children}</ScrollView>
+      contentContainerStyle={[s.screen, mapBackground && { minHeight: '100%' }]}>
+      {mapBackground && <View pointerEvents="none" style={[StyleSheet.absoluteFill, { opacity: 0.6 }]}>
+        <Image source={require('@/assets/images/atlas-map-transparent.png')} resizeMode="contain"
+          style={{ width: '100%', height: '100%' }} />
+      </View>}
+      {children}
+    </ScrollView>
   </AtlasBackground>;
 }
 export function Button({ label, onPress, secondary = false, compact = false }: {
@@ -62,10 +68,11 @@ export function Button({ label, onPress, secondary = false, compact = false }: {
     s.button, secondary && s.secondary, compact && { paddingHorizontal: 10 }, pressed && { opacity: .75 },
   ]}><Text style={s.buttonText}>{label}</Text></Pressable>;
 }
-export function Field(props: TextInputProps & { label: string }) {
-  const { label, ...input } = props;
+export function Field(props: TextInputProps & { label: string; hint?: string }) {
+  const { label, hint, ...input } = props;
   return <View style={{ gap: 6, marginBottom: 14 }}>
     <Text style={s.label}>{label}</Text>
+    {hint && <Text style={{ color: C.muted, fontSize: 13, lineHeight: 19 }}>{hint}</Text>}
     <TextInput placeholderTextColor={C.muted} style={[s.input, input.multiline && { minHeight: 90, textAlignVertical: 'top' }]} {...input} />
   </View>;
 }
