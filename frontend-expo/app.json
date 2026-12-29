@@ -1,6 +1,6 @@
 {
   "expo": {
-    "name": "frontend-expo",
+    "name": "Mạch Atlas",
     "slug": "frontend-expo",
     "version": "1.0.0",
     "orientation": "portrait",
@@ -34,7 +34,8 @@
         }
       ],
       "expo-secure-store",
-      "expo-sharing"
+      "expo-sharing",
+      "expo-notifications"
     ],
     "experiments": {
       "typedRoutes": true,

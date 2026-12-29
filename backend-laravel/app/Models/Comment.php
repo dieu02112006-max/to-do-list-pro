@@ -6,7 +6,7 @@ use Illuminate\Database\Eloquent\Model;
 
 class Comment extends Model
 {
-    protected $fillable = ['task_id', 'user_id', 'content'];
+    protected $fillable = ['task_id', 'workspace_id', 'user_id', 'content'];
 
     public function task()
     {

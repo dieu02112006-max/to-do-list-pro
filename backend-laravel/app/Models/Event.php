@@ -6,7 +6,7 @@ use Illuminate\Database\Eloquent\Model;
 
 class Event extends Model
 {
-    protected $fillable = ['calendar_id', 'type', 'title', 'description', 'location', 'start_at', 'end_at', 'all_day', 'color', 'repeat_type', 'repeat_interval', 'repeat_until', 'completed_at'];
+    protected $fillable = ['calendar_id', 'type', 'status', 'title', 'description', 'location', 'start_at', 'end_at', 'all_day', 'color', 'repeat_type', 'repeat_interval', 'repeat_until', 'completed_at'];
     protected $casts = [
         'start_at' => 'datetime',
         'end_at' => 'datetime',

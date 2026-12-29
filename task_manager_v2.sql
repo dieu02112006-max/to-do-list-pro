@@ -10,6 +10,7 @@ DROP TABLE IF EXISTS event_steps;
 DROP TABLE IF EXISTS events;
 DROP TABLE IF EXISTS calendars;
 DROP TABLE IF EXISTS documents;
+DROP TABLE IF EXISTS workspace_messages;
 DROP TABLE IF EXISTS comments;
 DROP TABLE IF EXISTS task_assignments;
 DROP TABLE IF EXISTS tasks;
@@ -245,12 +246,15 @@ INSERT INTO task_assignments (task_id, workspace_id, user_id) VALUES
 -- comments: 15 dòng
 CREATE TABLE comments (
   id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
-  task_id BIGINT UNSIGNED NOT NULL,
+  task_id BIGINT UNSIGNED NULL,
+  workspace_id BIGINT UNSIGNED NULL,
   user_id BIGINT UNSIGNED NOT NULL,
   content TEXT NOT NULL,
   created_at TIMESTAMP NULL DEFAULT CURRENT_TIMESTAMP,
   updated_at TIMESTAMP NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
   FOREIGN KEY (task_id) REFERENCES tasks(id) ON DELETE CASCADE,
+  FOREIGN KEY (workspace_id) REFERENCES workspaces(id) ON DELETE CASCADE,
+  INDEX (workspace_id, id),
   FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 INSERT INTO comments (id, task_id, user_id, content) VALUES
@@ -336,6 +340,7 @@ CREATE TABLE events (
   id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
   calendar_id BIGINT UNSIGNED NOT NULL,
   type VARCHAR(10) NOT NULL DEFAULT 'event',
+  status VARCHAR(20) NOT NULL DEFAULT 'todo',
   title VARCHAR(255) NOT NULL,
   description TEXT NULL,
   location VARCHAR(255) NULL,
@@ -350,6 +355,7 @@ CREATE TABLE events (
   created_at TIMESTAMP NULL DEFAULT CURRENT_TIMESTAMP,
   updated_at TIMESTAMP NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
   CHECK (type IN ('event', 'task')),
+  CHECK (status IN ('todo', 'doing', 'done')),
   CHECK (end_at >= start_at),
   CHECK (repeat_interval >= 1),
   INDEX (calendar_id, start_at),
@@ -457,7 +463,9 @@ INSERT INTO event_exceptions (id, event_id, occurrence_date, is_cancelled, is_co
 
 -- Ví dụ việc cá nhân đã hoàn thành.
 UPDATE events SET completed_at = '2027-01-12 17:00:00' WHERE id = 9 AND type = 'task';
+UPDATE events SET status = 'done' WHERE type = 'task' AND completed_at IS NOT NULL;
 -- Metadata tài liệu cá nhân mẫu. Cần file tương ứng để tải về.
 INSERT INTO documents (workspace_id, task_id, uploaded_by, name, path, size) VALUES
 (2, NULL, 2, 'Ghi chú cá nhân.pdf', 'documents/personal-notes.pdf', 1024),
 (3, NULL, 3, 'Tài liệu học tập.pdf', 'documents/study-notes.pdf', 2048);
+
