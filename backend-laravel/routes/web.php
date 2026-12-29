@@ -11,7 +11,7 @@ use App\Http\Controllers\Admin\DocumentController;
 use App\Http\Controllers\Admin\MemberController;
 use App\Http\Controllers\Admin\AssignmentController;
 use App\Http\Controllers\Admin\CalendarReportController;
-use App\Http\Controllers\Admin\PersonalTaskController;
+use App\Http\Controllers\Admin\RecordController;
 
 Route::get('/', function () {
     return view('welcome');
@@ -22,9 +22,16 @@ Route::get('/admin', [DashboardController::class, 'index'])->middleware(['auth',
 Route::post('/admin/logout', [AuthController::class, 'logout'])->middleware('auth');
 //------------middleware
 Route::middleware(['auth', 'admin'])->group(function () {
+    Route::get('/admin/records/{resource}', [RecordController::class, 'index']);
+    Route::get('/admin/records/{resource}/create', [RecordController::class, 'edit']);
+    Route::get('/admin/records/{resource}/{record}/edit', [RecordController::class, 'edit']);
+    Route::post('/admin/records/{resource}', [RecordController::class, 'save']);
+    Route::put('/admin/records/{resource}/{record}', [RecordController::class, 'save']);
+    Route::delete('/admin/records/{resource}/{record}', [RecordController::class, 'destroy']);
 
     //--------user
     Route::get('/admin/users', [UserController::class, 'index']);
+    Route::put('/admin/users/{user}', [UserController::class, 'update']);
     Route::post('/admin/users/{user}/lock', [UserController::class, 'toggleLock']);
 
     //-------workspace
@@ -36,10 +43,6 @@ Route::middleware(['auth', 'admin'])->group(function () {
     Route::put('/admin/tasks/{task}', [TaskController::class, 'update']);
     Route::delete('/admin/tasks/{task}', [TaskController::class, 'destroy']);
 
-    Route::get('/admin/personal-tasks', [PersonalTaskController::class, 'index']);
-    Route::put('/admin/personal-tasks/{event}', [PersonalTaskController::class, 'update']);
-    Route::post('/admin/personal-tasks/{event}/status', [PersonalTaskController::class, 'updateStatus']);
-    Route::delete('/admin/personal-tasks/{event}', [PersonalTaskController::class, 'destroy']);
 
     //-------comment
     Route::get('/admin/comments', [CommentController::class, 'index']);
@@ -47,6 +50,9 @@ Route::middleware(['auth', 'admin'])->group(function () {
 
     //-------document
     Route::get('/admin/documents', [DocumentController::class, 'index']);
+    Route::post('/admin/documents', [DocumentController::class, 'store']);
+    Route::put('/admin/documents/{document}', [DocumentController::class, 'update']);
+    Route::get('/admin/documents/{document}/download', [DocumentController::class, 'download']);
     Route::delete('/admin/documents/{document}', [DocumentController::class, 'destroy']);
 
     // Thành viên và phân công nhóm

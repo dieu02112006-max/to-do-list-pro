@@ -5,12 +5,18 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
 use App\Models\User;
+use Illuminate\Validation\Rule;
 
 class UserController extends Controller
 {
-    public function index()
+    public function index(Request $request)
     {
-        $users = User::orderBy('id')->paginate(10);
+        $filters = $request->validate(['q' => ['nullable', 'string', 'max:255']]);
+        $users = User::query()->when($filters['q'] ?? null, function ($query, $q) {
+            $query->where(function ($query) use ($q) {
+                $query->where('name', 'like', '%'.$q.'%')->orWhere('email', 'like', '%'.$q.'%');
+            });
+        })->orderBy('id')->paginate(10)->withQueryString();
         return view('admin.users', ['users' => $users]);
     }
 
@@ -25,5 +31,15 @@ class UserController extends Controller
         }
 
         return back();                             // quay lại trang cũ
+    }
+
+    public function update(Request $request, User $user)
+    {
+        $data = $request->validate([
+            'name' => ['required', 'string', 'max:255'],
+            'email' => ['required', 'email', 'max:255', Rule::unique('users', 'email')->ignore($user->id)],
+        ]);
+        $user->update($data);
+        return back()->with('success', 'Đã cập nhật thông tin người dùng.');
     }
 }

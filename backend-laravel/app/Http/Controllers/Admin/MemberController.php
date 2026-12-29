@@ -16,7 +16,6 @@ class MemberController extends Controller
         $members = User::query()
             ->join('workspace_user', 'users.id', '=', 'workspace_user.user_id')
             ->join('workspaces', 'workspaces.id', '=', 'workspace_user.workspace_id')
-            ->where('workspaces.is_personal', false)
             ->when($groupId, fn ($query) => $query->where('workspaces.id', $groupId))
             ->select('users.id', 'users.name', 'users.email', 'workspaces.id as workspace_id',
                 'workspaces.name as workspace_name', 'workspace_user.role')

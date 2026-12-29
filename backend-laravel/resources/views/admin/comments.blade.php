@@ -12,7 +12,7 @@
     @foreach ($comments as $comment)
     <tr>
         <td>{{ $comment->user->name }}</td>
-        <td>{{ $comment->task->title }}</td>
+        <td>{{ $comment->task?->title ?? 'Thảo luận nhóm' }}</td>
         <td>{{ $comment->content }}</td>
         <td>
             <form method="post" action="/admin/comments/{{ $comment->id }}"

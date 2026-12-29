@@ -6,6 +6,11 @@ use Illuminate\Database\Eloquent\Model;
 
 class Event extends Model
 {
+    protected function serializeDate(\DateTimeInterface $date): string
+    {
+        return $date->format('Y-m-d\TH:i:s');
+    }
+
     protected $fillable = ['calendar_id', 'type', 'status', 'title', 'description', 'location', 'start_at', 'end_at', 'all_day', 'color', 'repeat_type', 'repeat_interval', 'repeat_until', 'completed_at'];
     protected $casts = [
         'start_at' => 'datetime',

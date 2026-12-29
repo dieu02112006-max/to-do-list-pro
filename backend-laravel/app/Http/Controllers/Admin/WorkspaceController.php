@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
 use App\Models\Workspace;
+use Illuminate\Support\Facades\Storage;
 
 class WorkspaceController extends Controller
 {
@@ -21,7 +22,9 @@ class WorkspaceController extends Controller
     public function destroy(Workspace $workspace)
     {
         abort_if($workspace->is_personal, 403);
-        $workspace->delete();   // công việc, bình luận trong nhóm tự xóa theo
+        $paths = $workspace->documents()->pluck('path')->all();
+        $workspace->delete();
+        Storage::disk('local')->delete($paths);
         return back();
     }
 }

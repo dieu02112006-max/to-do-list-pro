@@ -55,11 +55,145 @@ select {
     border-color: var(--vien);
 }
 
+.user-filter {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-bottom: 18px;
+}
+
+.user-filter .reset-filter {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    padding: 7px 13px;
+    min-height: 38px;
+    border: 1px solid var(--vien);
+    border-radius: 10px;
+    background: var(--the);
+    color: var(--dam);
+    font-weight: 600;
+    text-decoration: none;
+    transition: background-color .15s, border-color .15s;
+}
+
+.user-filter .reset-filter:hover,
+.user-filter .reset-filter:focus-visible {
+    background: #e2e9d3;
+    border-color: #819276;
+    color: var(--dam);
+}
+
+.record-toolbar, .record-actions {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+}
+
+.record-toolbar { margin: 0 0 16px; }
+.record-toolbar .user-filter { margin: 0; }
+.record-actions form { margin: 0; }
+.record-primary, .record-edit {
+    display: inline-flex;
+    align-items: center;
+    padding: 7px 13px;
+    border-radius: 10px;
+    border: 1px solid var(--dam);
+    color: var(--dam);
+    background: var(--chanh);
+    font-weight: 600;
+    text-decoration: none;
+}
+.record-edit, main .record-delete {
+    background: var(--chanh);
+    color: var(--dam);
+    border-color: var(--dam);
+    box-shadow: 2px 2px 0 var(--dam);
+}
+.record-edit:hover, main .record-delete:hover {
+    background: #c6ea68;
+    color: var(--dam);
+}
+.record-form { max-width: 620px; display: grid; gap: 14px; }
+.record-field { display: grid; gap: 5px; }
+.record-field label { font-weight: 600; }
+.record-field input, .record-field select, .record-field textarea { width: 100%; }
+
+.user-filter .reset-filter:focus-visible {
+    outline: 2px solid var(--dam);
+    outline-offset: 2px;
+}
+
 .khung {
     background: var(--the);
     border: 1px solid var(--vien);
     border-radius: 14px;
     padding: 16px;
+}
+
+.admin-login-card {
+    width: 100%;
+    max-width: 440px;
+    margin: 48px auto;
+    padding: 24px;
+    background: var(--the);
+    border: 1px solid var(--vien);
+    border-radius: 20px;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 12px;
+}
+
+.admin-login-heading {
+    margin-bottom: 6px;
+}
+
+.admin-login-heading h1 {
+    margin: 0 0 5px;
+    font-family: Georgia, serif;
+    font-size: 34px;
+    line-height: 40px;
+    font-weight: 400;
+}
+
+.admin-login-heading p {
+    margin: 0;
+    color: #59685b;
+    font-size: 15px;
+}
+
+.admin-login-field {
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.admin-login-field label {
+    font-size: 15px;
+    font-weight: 700;
+}
+
+.admin-login-field input {
+    width: 100%;
+    border-color: #b4bfac;
+    border-radius: 10px;
+    padding: 11px 13px;
+    font-size: 16px;
+    color: var(--dam);
+    background: var(--the);
+}
+
+.admin-login-card button {
+    background: #d3f477;
+    padding: 10px 15px;
+    font-size: 15px;
+    font-weight: 700;
+    box-shadow: 1px 3px 0 var(--dam);
 }
 
 .the {

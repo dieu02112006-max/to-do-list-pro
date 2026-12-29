@@ -1,9 +1,10 @@
-import React, { type ReactNode } from 'react';
-import { Image, Pressable, ScrollView, StyleSheet, Text, TextInput, View, type TextInputProps } from 'react-native';
+import React, { useState, type ReactNode } from 'react';
+import { Image, Linking, Pressable, ScrollView, StyleSheet, Text, TextInput, View, type TextInputProps } from 'react-native';
 import { usePathname, useRouter, type Href } from 'expo-router';
 import { useWorkspace } from '@/lib/workspace-store';
 import { useResponsiveWidth } from '@/hooks/use-hydration';
 import { AtlasBackground } from './atlas-background';
+import { API_URL } from '@/lib/api';
 
 export const C = {
   bg: '#efede4', paper: '#f8f6ee', ink: '#1c2b22', muted: '#59685b',
@@ -18,12 +19,19 @@ export function AppHeader() {
   const width = useResponsiveWidth();
   const pathname = usePathname();
   const router = useRouter();
-  const { signedIn, signOut } = useWorkspace();
-  const wide = width >= 850;
-  return <View style={s.header}>
+  const { signedIn, signOut, profile } = useWorkspace();
+  const [linkError, setLinkError] = useState('');
+  const wide = width >= 1000;
+  if (!signedIn) return null;
+  const openAdmin = () => {
+    const url = process.env.EXPO_PUBLIC_ADMIN_URL || API_URL.replace(/\/api\/?$/, '') + '/admin';
+    setLinkError('');
+    void Linking.openURL(url).catch(() => setLinkError('Không mở được trang quản trị.'));
+  };
+  return <View style={[s.header, width < 600 && s.headerSmall]}>
     <Pressable onPress={() => router.push('/')} style={s.brand}>
       <View style={s.logo}><Text style={s.logoText}>✓</Text></View>
-      <Text style={s.brandText}>Mạch</Text><Text style={s.atlas}>ATLAS</Text>
+      <Text style={s.brandText}>Mạch</Text>{width >= 400 && <Text style={s.atlas}>ATLAS</Text>}
     </Pressable>
     {wide && <View style={s.nav}>{links.map(link =>
       <Pressable key={link.href} onPress={() => router.push(link.href as Href)}
@@ -31,32 +39,35 @@ export function AppHeader() {
         <Text style={[s.navText, pathname === link.href && { color: C.lime }]}>{link.title}</Text>
       </Pressable>)}</View>}
     <View style={{ flex: 1 }} />
-    {signedIn ? <Button label="Đăng xuất" secondary onPress={() => { void signOut(); }} /> :
-      pathname !== '/login' && pathname !== '/register' && <>
-      <Button label="Đăng nhập" secondary onPress={() => router.push('/login')} compact={!wide} />
-      {wide && <Button label="Đăng ký" onPress={() => router.push('/register')} />}
-    </>}
+    <>
+      {profile.role === 'admin' && <Button label="Quản trị" compact={!wide} onPress={openAdmin} />}
+      <Button label="Đăng xuất" secondary compact={!wide} onPress={() => { void signOut(); }} />
+    </>
+    {!!linkError && signedIn && <Text accessibilityRole="alert" style={{ color: '#842a20', position: 'absolute', right: 12, top: '100%', backgroundColor: C.paper, padding: 8 }}>{linkError}</Text>}
   </View>;
 }
 export function MobileNav() {
   const width = useResponsiveWidth();
   const pathname = usePathname();
   const router = useRouter();
-  if (width >= 850 || ['/login', '/register', '/task-form'].includes(pathname)) return null;
+  const { signedIn } = useWorkspace();
+  if (!signedIn || width >= 1000 || ['/login', '/register', '/task-form'].includes(pathname)) return null;
   return <View style={s.bottomNav}>{links.map(link =>
     <Pressable key={link.href} onPress={() => router.push(link.href as Href)}
       style={[s.bottomLink, pathname === link.href && { backgroundColor: C.green }]}>
-      <Text style={s.navText}>{link.title}</Text>
+      <Text style={s.bottomText}>{link.title}</Text>
     </Pressable>)}</View>;
 }
 export function Screen({ children, mapBackground = false }: { children: ReactNode; mapBackground?: boolean }) {
+  const width = useResponsiveWidth();
   return <AtlasBackground>
+    {mapBackground && <View pointerEvents="none" style={s.mapLayer}>
+      <Image source={require('@/assets/images/atlas-map-transparent.png')} resizeMode="contain"
+        style={s.mapImage} />
+    </View>}
     <ScrollView style={{ flex: 1 }} keyboardShouldPersistTaps="handled"
-      contentContainerStyle={[s.screen, mapBackground && { minHeight: '100%' }]}>
-      {mapBackground && <View pointerEvents="none" style={[StyleSheet.absoluteFill, { opacity: 0.6 }]}>
-        <Image source={require('@/assets/images/atlas-map-transparent.png')} resizeMode="contain"
-          style={{ width: '100%', height: '100%' }} />
-      </View>}
+      keyboardDismissMode="on-drag"
+      contentContainerStyle={[s.screen, width < 600 && s.screenSmall, width >= 1000 && s.screenLarge, mapBackground && { minHeight: '100%' }]}>
       {children}
     </ScrollView>
   </AtlasBackground>;
@@ -77,13 +88,14 @@ export function Field(props: TextInputProps & { label: string; hint?: string }) 
   </View>;
 }
 export function Heading({ title, subtitle }: { title: string; subtitle?: string }) {
-  return <View style={{ gap: 5, marginBottom: 18 }}>
+  return <View style={{ gap: 3, marginBottom: 6 }}>
     <Text style={s.heading}>{title}</Text>
     {subtitle && <Text style={s.subtitle}>{subtitle}</Text>}
   </View>;
 }
 const s = StyleSheet.create({
   header: { minHeight: 70, backgroundColor: C.bg, borderBottomWidth: 1, borderColor: C.line, paddingHorizontal: 20, paddingVertical: 10, flexDirection: 'row', alignItems: 'center', gap: 10 },
+  headerSmall: { minHeight: 56, paddingHorizontal: 12, paddingVertical: 6, gap: 6, flexWrap: 'wrap' },
   brand: { flexDirection: 'row', alignItems: 'center', gap: 7 },
   logo: { backgroundColor: C.ink, width: 36, height: 36, borderRadius: 10, alignItems: 'center', justifyContent: 'center', transform: [{ rotate: '-5deg' }] },
   logoText: { color: C.lime, fontSize: 27, fontWeight: '800' },
@@ -95,10 +107,15 @@ const s = StyleSheet.create({
   navText: { color: C.ink, fontWeight: '700', fontSize: 14 },
   bottomNav: { flexDirection: 'row', padding: 8, gap: 4, borderTopWidth: 1, borderColor: C.line, backgroundColor: C.paper },
   bottomLink: { flex: 1, paddingVertical: 12, borderRadius: 9, alignItems: 'center' },
-  screen: { width: '100%', maxWidth: 1440, alignSelf: 'center', padding: 20, paddingBottom: 40, gap: 16 },
+  bottomText: { color: C.ink, fontWeight: '700', fontSize: 13, textAlign: 'center', flexShrink: 1 },
+  mapLayer: { position: 'absolute', top: 0, right: 0, bottom: 0, left: 0, opacity: 0.4 },
+  mapImage: { width: '100%', height: '100%' },
+  screen: { width: '100%', maxWidth: 1440, alignSelf: 'center', padding: 20, paddingBottom: 28, gap: 12 },
+  screenSmall: { paddingHorizontal: 12, paddingTop: 8, paddingBottom: 16, gap: 8 },
+  screenLarge: { paddingHorizontal: 32 },
   button: { backgroundColor: C.lime, borderWidth: 1, borderColor: C.ink, borderRadius: 10, paddingHorizontal: 15, paddingVertical: 10, shadowColor: C.ink, shadowOffset: { width: 1, height: 3 }, shadowOpacity: .8, shadowRadius: 0, elevation: 2, alignSelf: 'flex-start' },
   secondary: { backgroundColor: C.paper, borderColor: C.line, shadowOpacity: 0, elevation: 0 },
-  buttonText: { color: C.ink, fontWeight: '700', fontSize: 15 },
+  buttonText: { color: C.ink, fontWeight: '700', fontSize: 15, flexShrink: 1 },
   label: { color: C.ink, fontWeight: '700', fontSize: 15 },
   input: { backgroundColor: C.paper, borderWidth: 1, borderColor: C.line, borderRadius: 10, color: C.ink, paddingHorizontal: 13, paddingVertical: 11, fontSize: 16 },
   eyebrow: { color: C.muted, fontSize: 11, fontWeight: '800', letterSpacing: 1.8, textTransform: 'uppercase' },

@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { Button, C, ui } from './atlas-ui';
 import { PanelBanner, PanelSearch } from './group-panel-ui';
+import { PageControls, usePage } from './pagination';
 import { openDocument, pickDocument } from '@/lib/documents';
 import { type Document, type Group, useWorkspace } from '@/lib/workspace-store';
 
@@ -51,6 +52,7 @@ export function GroupDocumentsPanel({ group }: { group: Group }) {
   const files = documents.filter(d => d.groupId === group.id);
   const shown = files.filter(d => (filter === 'all' || fileKind(d.name) === filter)
     && d.name.toLocaleLowerCase('vi').includes(search.trim().toLocaleLowerCase('vi')));
+  const page = usePage(shown);
   const upload = async () => {
     if (loading) return;
     setNotice('');
@@ -73,16 +75,16 @@ export function GroupDocumentsPanel({ group }: { group: Group }) {
       <Button label={loading ? 'Đang tải…' : '+ Tải tài liệu lên'} onPress={() => { void upload(); }} />
     </View>
     {!!notice && <Text style={ui.subtitle}>{notice}</Text>}
-    <PanelSearch value={search} onChange={setSearch} placeholder="Tìm theo tên tài liệu" />
+    <PanelSearch value={search} onChange={value => { setSearch(value); page.setPage(0); }} placeholder="Tìm theo tên tài liệu" />
     <View style={s.filters}>
       {(['all', 'pdf', 'word', 'sheet', 'image', 'other'] as const).map(key => <Pressable key={key}
         accessibilityRole="button" accessibilityState={{ selected: filter === key }}
-        style={[s.chip, filter === key && s.activeChip]} onPress={() => setFilter(key)}>
+        style={[s.chip, filter === key && s.activeChip]} onPress={() => { setFilter(key); page.setPage(0); }}>
         <Text style={s.chipText}>{key === 'all' ? 'Tất cả' : kinds[key].label}</Text>
       </Pressable>)}
     </View>
     <View style={s.grid}>
-      {shown.map(file => {
+      {page.items.map(file => {
         const task = tasks.find(t => t.kind === 'group' && t.id === file.taskId && t.groupId === group.id);
         return <View key={file.id} style={s.card}>
           <FileIllustration name={file.name} />
@@ -113,6 +115,7 @@ export function GroupDocumentsPanel({ group }: { group: Group }) {
         </View>;
       })}
     </View>
+    <PageControls {...page} />
     {!shown.length && <View style={s.empty}>
       <Text style={s.emptyIcon}>▤</Text>
       <Text style={ui.label}>{files.length ? 'Không tìm thấy tài liệu phù hợp' : 'Thư viện chưa có tài liệu'}</Text>

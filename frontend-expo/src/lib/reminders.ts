@@ -46,7 +46,7 @@ export function syncReminders(tasks: Task[], signedIn: boolean) {
         if (!Number.isFinite(date.getTime()) || date.getTime() > horizon ||
             (task.repeatUntil && dateKey(date) > task.repeatUntil)) break;
         const exception = task.exceptions?.find(x => x.occurrence_date.slice(0, 10) === dateKey(date));
-        if (!(repeating ? exception?.is_cancelled || exception?.is_completed : task.status === 'done')) {
+        if (!exception?.is_cancelled && !(exception ? exception.is_completed : task.status === 'done')) {
           for (const minutes of (task.reminder ?? '').split(',').map(s => Number(s.trim()))) {
             const time = date.getTime() - minutes * 60000;
             if (Number.isFinite(minutes) && minutes >= 0 && time > now && time <= horizon)
@@ -62,7 +62,7 @@ export function syncReminders(tasks: Task[], signedIn: boolean) {
         trigger: { type: Notifications.SchedulableTriggerInputTypes.DATE, date: new Date(item.time) },
       });
     }
-  }).catch(() => {});
+  });
   return queue;
 }
 export async function enableReminders(tasks: Task[]) {

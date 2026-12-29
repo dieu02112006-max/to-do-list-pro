@@ -4,10 +4,10 @@ import { Button, C, Field, Heading, Screen, ui } from '@/components/atlas-ui';
 import { type Status, repeatValues, statusLabels, useWorkspace } from '@/lib/workspace-store';
 import { useLocalToday } from '@/hooks/use-hydration';
 import { openDocument, pickDocument } from '@/lib/documents';
-import { occurrences } from '@/lib/occurrences';
+import { addDays, dateKey, occurrences, parseDay } from '@/lib/occurrences';
 import { DateField, TimeField } from './date-time-field';
 
-export type TaskFormParams = { id?: number; kind?: 'personal' | 'group'; groupId?: number; personalType?: 'task' | 'event' };
+export type TaskFormParams = { id?: number; kind?: 'personal' | 'group'; groupId?: number; personalType?: 'task' | 'event'; occurrenceDate?: string };
 export function TaskFormContent({ params, onClose }: { params: TaskFormParams; onClose: () => void }) {
   const store = useWorkspace();
   const existing = [...store.tasks, ...store.events].find(t => t.id === Number(params.id));
@@ -15,12 +15,19 @@ export function TaskFormContent({ params, onClose }: { params: TaskFormParams; o
   const [description, setDescription] = useState(existing?.description ?? '');
   const [kind, setKind] = useState<'personal' | 'group'>(existing?.kind ?? (params.kind === 'group' ? 'group' : 'personal'));
   const [groupId, setGroupId] = useState(existing?.groupId ?? Number(params.groupId || store.groups[0]?.id || 0));
-  const [status, setStatus] = useState<Status>(existing?.status ?? 'todo');
+  const [status, setStatus] = useState<Status>(() => {
+    const exception = params.occurrenceDate && existing?.exceptions?.find(e => e.occurrence_date.slice(0, 10) === params.occurrenceDate);
+    return exception ? (exception.is_completed ? 'done' : 'todo') : existing?.status ?? 'todo';
+  });
   const today = useLocalToday();
-  const [dateDraft, setDate] = useState<string | null>(existing ? existing.date : null);
+  const [dateDraft, setDate] = useState<string | null>(params.occurrenceDate ?? (existing ? existing.date : null));
   const date = dateDraft ?? today;
-  const [end, setEnd] = useState(existing?.end ?? '');
-  const [repeat, setRepeat] = useState(existing?.repeat ?? 'Không lặp');
+  const [end, setEnd] = useState(() => {
+    if (!params.occurrenceDate || !existing?.end) return existing?.end ?? '';
+    const days = Math.round((Date.UTC(...dateParts(existing.end)) - Date.UTC(...dateParts(existing.date))) / 86400000);
+    return dateKey(addDays(parseDay(params.occurrenceDate), days));
+  });
+  const [repeat, setRepeat] = useState(params.occurrenceDate ? 'Không lặp' : existing?.repeat ?? 'Không lặp');
   const [reminder, setReminder] = useState(existing?.reminder ?? '');
   const [steps, setSteps] = useState(existing?.steps?.join('\n') ?? '');
   const [assignee, setAssignee] = useState<number | undefined>(existing?.assigneeId);
@@ -32,7 +39,7 @@ export function TaskFormContent({ params, onClose }: { params: TaskFormParams; o
   const [location, setLocation] = useState(existing?.location ?? '');
   const [priority, setPriority] = useState(existing?.priority ?? 'medium');
   const [interval, setInterval] = useState(String(existing?.repeatInterval ?? 1));
-  const [until, setUntil] = useState(existing?.repeatUntil ?? '');
+  const [until, setUntil] = useState(params.occurrenceDate ? '' : existing?.repeatUntil ?? '');
   const [occurrenceDate, setOccurrenceDate] = useState(existing?.date ?? '');
   const [comment, setComment] = useState('');
   const [confirmDelete, setConfirmDelete] = useState(false);
@@ -58,7 +65,7 @@ export function TaskFormContent({ params, onClose }: { params: TaskFormParams; o
       setError('Nhập ngày theo dạng 2027-01-15 và giờ theo dạng 09:30.'); return;
     }
     const ok = await store.saveTask({
-      id: existing?.id, title: title.trim(), description, kind, status,
+      id: existing?.id, occurrenceDate: params.occurrenceDate, title: title.trim(), description, kind, status,
       date, end, calendarId, personalType, startTime, endTime, allDay, location, priority,
       repeatInterval: Number(interval) || 1, repeatUntil: until,
       groupId: kind === 'group' ? groupId : undefined,
@@ -70,7 +77,7 @@ export function TaskFormContent({ params, onClose }: { params: TaskFormParams; o
     if (ok) onClose();
   };
   return <Screen>
-    <Heading title={personalType === 'event' && kind === 'personal'
+    <Heading title={params.occurrenceDate ? 'Sửa riêng lần này' : personalType === 'event' && kind === 'personal'
       ? (existing ? 'Sửa sự kiện' : 'Thêm sự kiện') : (existing ? 'Sửa công việc' : 'Thêm công việc')} />
     <View style={s.card}>
       {!existing && <>
@@ -101,6 +108,7 @@ export function TaskFormContent({ params, onClose }: { params: TaskFormParams; o
           <Button key={k} label={statusLabels[k as Status]} secondary={status !== k} onPress={() => setStatus(k as Status)} />)}</View>
       </> : null}
       {kind === 'personal' ? <>
+        {!params.occurrenceDate && <>
         <Text style={ui.label}>Việc này có lặp lại không?</Text>
         <View style={s.row}>{Object.values(repeatValues).map(k =>
           <Button key={k} label={k} secondary={repeat !== k} onPress={() => setRepeat(k)} />)}</View>
@@ -109,6 +117,7 @@ export function TaskFormContent({ params, onClose }: { params: TaskFormParams; o
             hint="Nhập 1 để lặp mỗi lần theo lựa chọn ở trên, 2 để cách một lần."
             value={interval} onChangeText={setInterval} keyboardType="number-pad" />
           <DateField label="Ngày cuối cùng lặp lại" value={until} onChange={setUntil} optional />
+        </>}
         </>}
         <Field label="Nhắc trước giờ bắt đầu bao lâu?" hint="Nhập số phút, ví dụ 15 hoặc 15, 60 để nhắc hai lần. Để trống nếu không cần nhắc."
           value={reminder} onChangeText={setReminder} placeholder="15, 60" />
@@ -131,8 +140,8 @@ export function TaskFormContent({ params, onClose }: { params: TaskFormParams; o
       </>}
       {!!(error || store.error) && <Text style={{ color: '#9c3026' }}>{error || store.error}</Text>}
       {!!overlaps.length && <Text style={{ color: '#875214' }}>Trùng thời gian với {overlaps.map(x => x.task.title).join(', ')}. Bạn vẫn có thể lưu.</Text>}
-      <View style={s.row}><Button label={store.loading ? 'Đang lưu…' : 'Lưu công việc'} onPress={() => { if (!store.loading) void save(); }} /><Button label="Hủy" secondary onPress={onClose} /></View>
-      {existing && canDelete && <Button label={confirmDelete ? 'Xác nhận xóa' : 'Xóa công việc'} secondary onPress={() => {
+      <View style={s.row}><Button label={store.loading ? 'Đang lưu…' : params.occurrenceDate ? 'Lưu lần này' : 'Lưu công việc'} onPress={() => { if (!store.loading) void save(); }} /><Button label="Hủy" secondary onPress={onClose} /></View>
+      {existing && canDelete && !params.occurrenceDate && <Button label={confirmDelete ? 'Xác nhận xóa' : 'Xóa công việc'} secondary onPress={() => {
         if (confirmDelete) { void store.removeTask(existing).then(ok => { if (ok) onClose(); }); } else setConfirmDelete(true);
       }} />}
     </View>
@@ -163,7 +172,7 @@ export function TaskFormContent({ params, onClose }: { params: TaskFormParams; o
       {existing.stepData.map(step => <Button key={step.id} label={(step.is_done ? '✓ ' : '○ ') + step.title}
         secondary onPress={() => { void store.step(existing.id, step.id, !step.is_done); }} />)}
     </View>}
-    {existing?.kind === 'personal' && existing.repeat && existing.repeat !== 'Không lặp' && <View style={s.card}>
+    {existing?.kind === 'personal' && !params.occurrenceDate && existing.repeat && existing.repeat !== 'Không lặp' && <View style={s.card}>
       <Text style={ui.label}>Thao tác một lần lặp</Text>
       <DateField label="Ngày của lần lặp" value={occurrenceDate} onChange={setOccurrenceDate} />
       <View style={s.row}>
@@ -175,6 +184,10 @@ export function TaskFormContent({ params, onClose }: { params: TaskFormParams; o
       </View>
     </View>}
   </Screen>;
+}
+function dateParts(value: string): [number, number, number] {
+  const [year, month, day] = value.split('-').map(Number);
+  return [year, month - 1, day];
 }
 const s = StyleSheet.create({
   card: { backgroundColor: C.paper, borderRadius: 18, borderWidth: 1, borderColor: C.line, padding: 18, gap: 12 },
